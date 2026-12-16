@@ -1,0 +1,50 @@
+{
+  "source": "Local MCP callbacks with a test question generator",
+  "case": "rounding",
+  "tools": [
+    {
+      "tool": "read_text_file",
+      "elapsed_ms": 9.05
+    },
+    {
+      "tool": "compute_skill_overlap",
+      "elapsed_ms": 9.32,
+      "inputs": {
+        "resume_skills": [
+          "JavaScript"
+        ],
+        "jd_skills": [
+          "Docker",
+          "Go",
+          "Java",
+          "JavaScript",
+          "Linux",
+          "PHP",
+          "Python",
+          "Rust"
+        ]
+      },
+      "result": {
+        "matchScore": 13,
+        "matchedSkills": [
+          "JavaScript"
+        ],
+        "missingSkills": [
+          "Docker",
+          "Go",
+          "Java",
+          "Linux",
+          "PHP",
+          "Python",
+          "Rust"
+        ]
+      }
+    },
+    {
+      "tool": "save_prep_sheet",
+      "elapsed_ms": 9.61
+    }
+  ],
+  "expected": 13,
+  "actual": 13
+}

@@ -1,0 +1,93 @@
+# PrepLoop · Resume vs. JD skill gap and interview prep
+
+**Agent track · Topic 5 · Sequential plan-and-execute · Ollama Qwen3 4B**
+
+A candidate needs to know which requirements their resume actually mentions and what to practice before an interview. The agent measures distinct JD skill coverage, then creates practice questions, hints and sample answers. Each CLI run saves a PDF. The same graph powers PrepLoop through a private FastAPI adapter.
+
+[Watch the 10-minute demo on Google Drive](https://drive.google.com/file/d/1CGGVkDMqO7jPIQxRbi2DOAvrLS_Q3hv7/view?usp=drivesdk) · [Run the demo yourself](docs/demo.md) · [Example prep sheet](docs/local_checks/sample-prep.pdf)
+
+The narrated walkthrough uses a synthetic voice and public samples. It shows the local Ollama output and measurements. Anyone with the link can view the recording. Playback was verified while signed out.
+
+## Quick start
+
+Use Python 3.12 or 3.13, [uv](https://docs.astral.sh/uv/), Node.js 24 with npm and [Ollama](https://ollama.com/download). Start the Ollama application or run `ollama serve` in a separate terminal. Open a terminal in this checkout. Local generation needs no hosted model key. The initial install and model pull require network access.
+
+```sh
+python scripts/run_demo.py
+```
+
+The launcher installs locked dependencies, locates or pulls `qwen3:4b`, uses the seeded files in `data/` and launches `src/app.py`. It reads the named pair via the official stdio Filesystem server and starts the local FastMCP server. No manual MCP startup or database is needed.
+
+The default `kaggle-11` example covers Angular, FastAPI and Vue.js. Three of eleven JD skills gives **27%**. The terminal shows the saved path under `outputs/demo/`. Use a sample ID from [sample_queries.json](data/sample_queries.json) to try another comparison.
+
+### Equivalent manual steps
+
+```sh
+ollama pull qwen3:4b
+uv sync --frozen
+npm ci --ignore-scripts --no-audit --no-fund
+uv run python src/app.py --sample kaggle-11
+uv run python src/app.py --sample general
+uv run python src/app.py --sample aliases
+```
+
+All twelve pairs are seeded in Git. Six are de-identified excerpts from [Jainish Kumar’s Kaggle dataset](https://www.kaggle.com/datasets/jainishkumar/resume-job-description-matching-dataset), version 1, CC0. For an optional rebuild from the original ZIP run `python scripts/seed.py /path/to/archive.zip`. [Source checksums and row IDs](data/source.json) identify the inputs. Ground-truth labels were reviewed independently of the dataset's original match score.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  CLI[CLI sample] --> X
+  WEB[Private FastAPI request] --> X
+  X[extract_skills] --> S[score_gap] --> G[generate_questions]
+  X -. sample files only .-> F[Filesystem MCP]
+  S --> C[FastMCP compute_skill_overlap]
+  G --> O[Ollama Qwen3 4B]
+  G --> P[FastMCP save_prep_sheet]
+```
+
+[The graph](src/agent/graph.py) has exactly three nodes and a recursion limit of 6. The CLI and Dataset run use both MCP servers via `langchain-mcp-adapters`. The web path takes documents in memory and needs only the local tools.
+
+1. **Extract skills.** Find whole skill names and normalize aliases against the [versioned vocabulary](src/agent/skills.json). Remove duplicates. Related technologies stay distinct. The score measures mentions. It cannot establish proficiency. The dictionary may miss new skills, ambiguous abbreviations or negated requirements.
+2. **Score the gap.** The tool computes 100 × distinct matches ÷ distinct JD skills, with equal weight and half-up rounding. No overlap returns 0%. No recognized JD skills returns null and general questions. Extra resume skills never reduce coverage.
+3. **Generate questions.** Send only matched skills, gaps and selected duties to the local model with `num_ctx=8192`. Validate question, hint and sample answer with Pydantic. Retry malformed JSON once within the same node. Save only complete results. Only the tool determines the score.
+
+## Langfuse setup and evaluation proof
+
+Copy `.env.example` to `.env`. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` to your Langfuse project's keys and regional base URL. Keep secrets out of Git. The following commands create or update the project's versioned prompt and Dataset.
+
+```sh
+uv run python src/app.py --sample aliases --sync-prompts
+uv run python eval/run_eval.py
+```
+
+The shared callback configuration uses a per-run session and tags. Open the trace for `resume-gap` to inspect the three stages, nested MCP inputs and outputs, model calls, retries and timing. Extraction and scoring make zero model calls. Inspect generation usage for actual input and output token counts. Only nonpersonal sample runs should be used for screenshots.
+
+[run_eval.py](eval/run_eval.py) loads [12 labeled cases](eval/dataset.json), runs the Langfuse Dataset and logs numeric checks for coverage, exact skill lists, state, structured output and tool order including a successful save. A case passes only if every score equals 1. Errors count against the denominator. The runner writes `outputs/eval/report.json` and exits nonzero on a failed case. Run `uv run python eval/run_eval.py --offline` for an Ollama evaluation without a hosted project.
+
+| Evidence | Result |
+| --- | --- |
+| [Local MCP regression](tests/test_graph.py) | 12/12 labeled pairs passed with a test question generator |
+| [Failure and fix](eval/failure_case.md) | Missing PHP caused 14% instead of 13%. Corrected result 13% |
+| [Langfuse SDK callback tree](docs/langfuse_traces/fixture.json) | Local export using a labeled model test double |
+| [Qwen3 4B evaluation](docs/langfuse_traces/ollama-eval.json) | **12/12 passed (100%)** with both MCP servers and local Ollama, offline |
+| [Qwen3 4B trace](docs/langfuse_traces/ollama.json) | 8 spans, 149 input tokens, 334 output tokens, 21.35 seconds total |
+| [Hosted traces and Dataset dashboard](docs/langfuse_traces/README.md) | Pending a configured Langfuse project |
+
+Run `uv run pytest -q` for isolated tests and `uv run python scripts/trace_local.py` for a local SDK export using Ollama. Add `--fixture` to test the callback path with no model. The fixture exercises real MCP tools but cannot demonstrate model reliability or token consumption.
+
+## Optional PrepLoop integration
+
+The grader does not need PrepLoop. To connect the web app, use the same random 32+ character `PREP_AGENT_TOKEN` in both server environments. Set `PREP_STORAGE_URL` to the private Express endpoint, e.g. `http://127.0.0.1:5000/api/resume/prep-sheets/internal`. Configure Express with `PREP_AGENT_URL=http://127.0.0.1:8100` and apply the PrepLoop prep-sheets migration in the target development database.
+
+```sh
+uv run uvicorn src.api:app --host 127.0.0.1 --port 8100
+```
+
+FastAPI serves `GET /health`, `POST /v1/analyze` and `POST /v1/pdf`. The POST routes require server-only bearer authentication. Express supplies `analysisId`, `resumeText`, `jobDescription`, optional `jobTitle` and a signed `saveTicket`. The response contains the [validated sheet](src/models.py) and a saved flag. The local tool sends only the sheet and the short-lived ticket back to Express, which owns account checks and database credentials. No original documents are written to history. Live trace content is masked. For container use, build with `docker build -t preploop-capstone:1.0.0 .` and run the optional prep profile in PrepLoop.
+
+## Troubleshooting
+
+- If the model is unavailable, check `ollama list`, `OLLAMA_BASE_URL` and whether the service is running. Allow time for the initial pull and warm-up.
+- For missing sample tools, check Node 24 and rerun `npm ci --ignore-scripts`. Restrict the filesystem server to `data/samples`.
+- If the evaluation cannot authenticate, check the project and regional host. Local tests work without Langfuse credentials. A local trace export does not create a hosted run.

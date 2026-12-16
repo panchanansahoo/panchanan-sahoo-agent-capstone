@@ -1,0 +1,21 @@
+{
+  "dataset": "jainishkumar/resume-job-description-matching-dataset",
+  "file": "resumeJD2_pairs.csv",
+  "sha256": "917285aba7db95c732890a44011015282dda76096bb43b711888a37de33602c8",
+  "zero_based_rows": [
+    5,
+    11,
+    34,
+    44,
+    56,
+    65
+  ],
+  "samples": {
+    "kaggle-5.json": "af1d9e0462e68881f9b784c4d941669e8a9ab13c077f06f1777c6d43d0fc3bd4",
+    "kaggle-11.json": "87b88f6c5d8edc6e8668abcbe473a4d4980e072896bb15cf34f5586e6c3bea44",
+    "kaggle-34.json": "9490165ede3c49db1ccc32ea7d35818e59d7d8169015f1889b706ab6a55637ab",
+    "kaggle-44.json": "b54f3315ce83e5198355c6611a1ab3fa4f4006a33dfa9b72a2164f97c577ffc6",
+    "kaggle-56.json": "79fcf17aea250c13ecf1c0ecd20a435a557ae770296a51fc3d857babcd34ca22",
+    "kaggle-65.json": "babe10f1f985f9018962a4f5b4882b93262a7ae102e5f2bc09708f1fcc42284b"
+  }
+}

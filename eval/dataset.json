@@ -1,0 +1,210 @@
+[
+  {
+    "id": "kaggle-5",
+    "expected": {
+      "matchScore": 0,
+      "matchedSkills": [],
+      "missingSkills": [
+        "A/B Testing",
+        "Airflow",
+        "BigQuery",
+        "Kubeflow",
+        "MLflow",
+        "PyTorch",
+        "Redshift",
+        "SQL",
+        "Scikit-learn",
+        "Transformers"
+      ],
+      "mode": "gaps"
+    }
+  },
+  {
+    "id": "kaggle-11",
+    "expected": {
+      "matchScore": 27,
+      "matchedSkills": [
+        "Angular",
+        "FastAPI",
+        "Vue.js"
+      ],
+      "missingSkills": [
+        "Docker",
+        "Jenkins",
+        "Linux",
+        "MongoDB",
+        "Node.js",
+        "Redis",
+        "SQL",
+        "Spring Boot"
+      ],
+      "mode": "gaps"
+    }
+  },
+  {
+    "id": "kaggle-34",
+    "expected": {
+      "matchScore": 44,
+      "matchedSkills": [
+        "BigQuery",
+        "Computer Vision",
+        "Kafka",
+        "Tableau"
+      ],
+      "missingSkills": [
+        "Keras",
+        "Kubeflow",
+        "MLflow",
+        "R",
+        "Redshift"
+      ],
+      "mode": "gaps"
+    }
+  },
+  {
+    "id": "kaggle-44",
+    "expected": {
+      "matchScore": 36,
+      "matchedSkills": [
+        "Computer Vision",
+        "Python",
+        "Spark",
+        "Time Series"
+      ],
+      "missingSkills": [
+        "Airflow",
+        "Data Modeling",
+        "Feature Engineering",
+        "LightGBM",
+        "Redshift",
+        "SQL",
+        "Transformers"
+      ],
+      "mode": "gaps"
+    }
+  },
+  {
+    "id": "kaggle-56",
+    "expected": {
+      "matchScore": 20,
+      "matchedSkills": [
+        "AWS",
+        "JavaScript"
+      ],
+      "missingSkills": [
+        "Angular",
+        "GCP",
+        "Jenkins",
+        "Kafka",
+        "Microservices",
+        "PostgreSQL",
+        "Rust",
+        "System Design"
+      ],
+      "mode": "gaps"
+    }
+  },
+  {
+    "id": "kaggle-65",
+    "expected": {
+      "matchScore": 10,
+      "matchedSkills": [
+        "Python"
+      ],
+      "missingSkills": [
+        "AWS",
+        "ArgoCD",
+        "Bash",
+        "Grafana",
+        "Istio",
+        "Linux",
+        "Loki",
+        "Service Mesh",
+        "Terraform"
+      ],
+      "mode": "gaps"
+    }
+  },
+  {
+    "id": "aliases",
+    "expected": {
+      "matchScore": 67,
+      "matchedSkills": [
+        "Kubernetes",
+        "Node.js"
+      ],
+      "missingSkills": [
+        "SQL"
+      ],
+      "mode": "gaps"
+    }
+  },
+  {
+    "id": "punctuation",
+    "expected": {
+      "matchScore": 50,
+      "matchedSkills": [
+        "C#",
+        "C++"
+      ],
+      "missingSkills": [
+        "Java",
+        "SQL"
+      ],
+      "mode": "gaps"
+    }
+  },
+  {
+    "id": "full",
+    "expected": {
+      "matchScore": 100,
+      "matchedSkills": [
+        "PostgreSQL",
+        "Python",
+        "React"
+      ],
+      "missingSkills": [],
+      "mode": "applied"
+    }
+  },
+  {
+    "id": "zero",
+    "expected": {
+      "matchScore": 0,
+      "matchedSkills": [],
+      "missingSkills": [
+        "Python",
+        "SQL"
+      ],
+      "mode": "gaps"
+    }
+  },
+  {
+    "id": "general",
+    "expected": {
+      "matchScore": null,
+      "matchedSkills": [],
+      "missingSkills": [],
+      "mode": "general"
+    }
+  },
+  {
+    "id": "rounding",
+    "expected": {
+      "matchScore": 13,
+      "matchedSkills": [
+        "JavaScript"
+      ],
+      "missingSkills": [
+        "Docker",
+        "Go",
+        "Java",
+        "Linux",
+        "PHP",
+        "Python",
+        "Rust"
+      ],
+      "mode": "gaps"
+    }
+  }
+]

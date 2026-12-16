@@ -1,0 +1,50 @@
+[
+  {
+    "id": "kaggle-5",
+    "file": "kaggle-5.json"
+  },
+  {
+    "id": "kaggle-11",
+    "file": "kaggle-11.json"
+  },
+  {
+    "id": "kaggle-34",
+    "file": "kaggle-34.json"
+  },
+  {
+    "id": "kaggle-44",
+    "file": "kaggle-44.json"
+  },
+  {
+    "id": "kaggle-56",
+    "file": "kaggle-56.json"
+  },
+  {
+    "id": "kaggle-65",
+    "file": "kaggle-65.json"
+  },
+  {
+    "id": "aliases",
+    "file": "aliases.json"
+  },
+  {
+    "id": "punctuation",
+    "file": "punctuation.json"
+  },
+  {
+    "id": "full",
+    "file": "full.json"
+  },
+  {
+    "id": "zero",
+    "file": "zero.json"
+  },
+  {
+    "id": "general",
+    "file": "general.json"
+  },
+  {
+    "id": "rounding",
+    "file": "rounding.json"
+  }
+]

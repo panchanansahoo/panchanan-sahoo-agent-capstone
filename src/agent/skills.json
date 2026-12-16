@@ -1,0 +1,148 @@
+{
+  "JavaScript": [
+    "JS"
+  ],
+  "TypeScript": [
+    "TS"
+  ],
+  "Python": [],
+  "PHP": [],
+  "Java": [],
+  "C++": [],
+  "C#": [],
+  "Go": [
+    "Golang"
+  ],
+  "Rust": [],
+  "SQL": [],
+  "NoSQL": [],
+  "React": [
+    "React.js",
+    "ReactJS"
+  ],
+  "Next.js": [
+    "NextJS"
+  ],
+  "Vue.js": [
+    "Vue",
+    "VueJS"
+  ],
+  "Angular": [],
+  "Node.js": [
+    "NodeJS",
+    "Node JS"
+  ],
+  "Express": [
+    "Express.js"
+  ],
+  "FastAPI": [],
+  "Django": [],
+  "Spring Boot": [],
+  "PostgreSQL": [
+    "Postgres"
+  ],
+  "MySQL": [],
+  "MongoDB": [],
+  "Redis": [],
+  "Kafka": [
+    "Apache Kafka"
+  ],
+  "RabbitMQ": [],
+  "GraphQL": [],
+  "REST APIs": [
+    "REST API",
+    "RESTful APIs"
+  ],
+  "gRPC": [],
+  "Docker": [],
+  "Kubernetes": [
+    "K8s"
+  ],
+  "AWS": [
+    "Amazon Web Services"
+  ],
+  "GCP": [
+    "Google Cloud Platform"
+  ],
+  "Azure": [
+    "Microsoft Azure"
+  ],
+  "Terraform": [],
+  "CI/CD": [],
+  "GitHub Actions": [],
+  "Microservices": [],
+  "Distributed Systems": [],
+  "System Design": [],
+  "Data Structures": [],
+  "Algorithms": [],
+  "Testing": [],
+  "Jest": [],
+  "Vitest": [],
+  "Playwright": [],
+  "Cypress": [],
+  "Git": [],
+  "Linux": [],
+  "Tailwind": [
+    "Tailwind CSS"
+  ],
+  "CSS": [],
+  "HTML": [],
+  "Machine Learning": [],
+  "PyTorch": [],
+  "TensorFlow": [],
+  "LLM": [
+    "LLMs"
+  ],
+  "RAG": [],
+  "LangChain": [],
+  "LangGraph": [],
+  "Jenkins": [],
+  "Kubeflow": [],
+  "Redshift": [],
+  "Scikit-learn": [
+    "sklearn"
+  ],
+  "Airflow": [],
+  "MLflow": [],
+  "A/B Testing": [],
+  "Transformers": [],
+  "BigQuery": [],
+  "Keras": [],
+  "Computer Vision": [],
+  "Tableau": [],
+  "R": [],
+  "Feature Engineering": [],
+  "LightGBM": [],
+  "Data Modeling": [],
+  "Time Series": [],
+  "Spark": [
+    "Apache Spark"
+  ],
+  "Bash": [],
+  "Service Mesh": [],
+  "ArgoCD": [
+    "Argo CD"
+  ],
+  "Istio": [],
+  "Loki": [],
+  "Grafana": [],
+  "NumPy": [],
+  "XGBoost": [],
+  "Hadoop": [],
+  "BERT": [],
+  "dbt": [],
+  "Helm": [],
+  "Infrastructure as Code": [],
+  "Pandas": [],
+  "Excel": [],
+  "Power BI": [],
+  "Figma": [],
+  "Salesforce": [],
+  "Scrum": [],
+  "Jira": [],
+  "Agile": [],
+  "Snowflake": [],
+  "FastMCP": [],
+  "Ollama": [],
+  "Langfuse": []
+}

@@ -1,0 +1,141 @@
+{
+  "session": "c39ff8c305814b538dc62256df44ec80",
+  "model": "qwen3:4b",
+  "dataset_run": null,
+  "passed": 12,
+  "total": 12,
+  "results": {
+    "kaggle-5": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    },
+    "kaggle-11": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    },
+    "kaggle-34": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    },
+    "kaggle-44": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    },
+    "kaggle-56": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    },
+    "kaggle-65": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    },
+    "aliases": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    },
+    "punctuation": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    },
+    "full": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    },
+    "zero": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    },
+    "general": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    },
+    "rounding": {
+      "scores": {
+        "exact_coverage": 1,
+        "exact_skills": 1,
+        "state": 1,
+        "question_json": 1,
+        "tool_order": 1
+      },
+      "pass": true,
+      "error": null
+    }
+  }
+}
