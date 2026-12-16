@@ -68,8 +68,8 @@ The shared callback configuration uses a per-run session and tags. Open the trac
 
 | Evidence | Result |
 | --- | --- |
-| [Hosted Langfuse experiment](https://us.cloud.langfuse.com/project/cmxq331dd00k4ad0eyyobxtqh/datasets/cmxqdoez5001iad0k12icungx/runs/302c0274-bce0-47f0-aedc-4ed67a35f9f2) | **12/12 passed (100%)** on 16 December 2026. Project access required |
-| [Hosted results](docs/langfuse_traces/hosted-eval.json) and [trace trees](docs/langfuse_traces/hosted-traces.json) | 144 spans, 36 tool calls and 24 validated questions. [Timing and scores](docs/langfuse_traces/README.md) |
+| [Hosted Langfuse experiment](https://us.cloud.langfuse.com/project/cmxq331dd00k4ad0eyyobxtqh/datasets/cmxqdoez5001iad0k12icungx/runs/302c0274-bce0-47f0-aedc-4ed67a35f9f2) | **12/12 passed (100%)** on 16 December 2026. Project access required ([eval screenshot](docs/langfuse_traces/eval-dashboard.png)) |
+| [Hosted results](docs/langfuse_traces/hosted-eval.json) and [trace trees](docs/langfuse_traces/hosted-traces.json) | 144 spans, 36 tool calls and 24 validated questions. [Timing, scores and screenshots](docs/langfuse_traces/README.md) ([rounding trace](docs/langfuse_traces/trace-tree-rounding.png)) |
 | [Local MCP regression](tests/test_graph.py) | 12/12 labeled pairs passed with a test question generator |
 | [Failure and fix](eval/failure_case.md) | Missing PHP caused 14% instead of 13%. Corrected result 13% |
 | [Langfuse SDK callback tree](docs/langfuse_traces/fixture.json) | Local export using a labeled model test double |

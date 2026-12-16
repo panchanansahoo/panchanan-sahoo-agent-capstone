@@ -1,8 +1,12 @@
 # Hosted evaluation and trace evidence
 
-[Open the Langfuse experiment](https://us.cloud.langfuse.com/project/cmxq331dd00k4ad0eyyobxtqh/datasets/cmxqdoez5001iad0k12icungx/runs/302c0274-bce0-47f0-aedc-4ed67a35f9f2) · [Download the results](hosted-eval.json) · [Inspect all 12 trace trees](hosted-traces.json)
+[Open the Langfuse experiment](https://us.cloud.langfuse.com/project/cmxq331dd00k4ad0eyyobxtqh/datasets/cmxqdoez5001iad0k12icungx/runs/302c0274-bce0-47f0-aedc-4ed67a35f9f2) · [Download the results](hosted-eval.json) · [Inspect all 12 trace trees](hosted-traces.json) · [Eval dashboard screenshot](eval-dashboard.png) · [Trace tree screenshot](trace-tree-rounding.png)
 
-**12/12 passed on 16 December 2026.** The Langfuse experiment used Qwen3 4B, the `preploop/skill-gap-v1` Dataset and version 1 of `preploop/interview-practice`. The project dashboard requires membership. The JSON exports work offline.
+**12/12 passed on 16 December 2026.** The Langfuse experiment used Qwen3 4B, the `preploop/skill-gap-v1` Dataset and version 1 of `preploop/interview-practice`. The project dashboard requires membership. The JSON exports and screenshots below work offline.
+
+![Langfuse 12-item evaluation dashboard showing 1.00 average across all six scores](eval-dashboard.png)
+
+![Langfuse trace tree for the rounding case showing all three pipeline stages, nested MCP tools, latency and 460 tokens](trace-tree-rounding.png)
 
 Each case has five numeric checks and one overall pass score. All 60 checks and all 12 pass scores were 1. The checks cover exact coverage, matched and missing skill lists, state, question structure and tool order with a successful save. Each case returned two practice questions. The scores do not assess the pedagogical quality of the answers.
 
