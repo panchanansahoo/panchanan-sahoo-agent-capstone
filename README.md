@@ -6,7 +6,7 @@ A candidate needs to know which requirements their resume actually mentions and 
 
 [Watch the 10-minute demo on Google Drive](https://drive.google.com/file/d/1CGGVkDMqO7jPIQxRbi2DOAvrLS_Q3hv7/view?usp=drivesdk) · [Run the demo yourself](docs/demo.md) · [Example prep sheet](docs/local_checks/sample-prep.pdf)
 
-The narrated walkthrough uses a synthetic voice and public samples. It shows the local Ollama output and measurements. Anyone with the link can view the recording. Playback was verified while signed out.
+The narrated walkthrough uses a synthetic voice and public samples. It shows the local Ollama output and measurements. The [hosted evaluation](docs/langfuse_traces/README.md) was completed after recording. Anyone with the link can view the recording. Playback was verified while signed out.
 
 ## Quick start
 
@@ -54,11 +54,12 @@ flowchart LR
 
 ## Langfuse setup and evaluation proof
 
-Copy `.env.example` to `.env`. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_HOST` to your Langfuse project's keys and regional base URL. Keep secrets out of Git. The following commands create or update the project's versioned prompt and Dataset.
+Copy `.env.example` to `.env`. Set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` to the project credentials. Set `LANGFUSE_BASE_URL` to the project's regional endpoint, such as `https://us.cloud.langfuse.com` for US Cloud. The legacy `LANGFUSE_HOST` setting is used when `LANGFUSE_BASE_URL` is unset. Keep secrets out of Git. The following commands create or update the project's versioned prompt and Dataset.
 
 ```sh
 uv run python src/app.py --sample aliases --sync-prompts
 uv run python eval/run_eval.py
+uv run python scripts/export_hosted.py
 ```
 
 The shared callback configuration uses a per-run session and tags. Open the trace for `resume-gap` to inspect the three stages, nested MCP inputs and outputs, model calls, retries and timing. Extraction and scoring make zero model calls. Inspect generation usage for actual input and output token counts. Only nonpersonal sample runs should be used for screenshots.
@@ -67,12 +68,13 @@ The shared callback configuration uses a per-run session and tags. Open the trac
 
 | Evidence | Result |
 | --- | --- |
+| [Hosted Langfuse experiment](https://us.cloud.langfuse.com/project/cmxq331dd00k4ad0eyyobxtqh/datasets/cmxqdoez5001iad0k12icungx/runs/302c0274-bce0-47f0-aedc-4ed67a35f9f2) | **12/12 passed (100%)** on 16 December 2026. Project access required |
+| [Hosted results](docs/langfuse_traces/hosted-eval.json) and [trace trees](docs/langfuse_traces/hosted-traces.json) | 144 spans, 36 tool calls and 24 validated questions. [Timing and scores](docs/langfuse_traces/README.md) |
 | [Local MCP regression](tests/test_graph.py) | 12/12 labeled pairs passed with a test question generator |
 | [Failure and fix](eval/failure_case.md) | Missing PHP caused 14% instead of 13%. Corrected result 13% |
 | [Langfuse SDK callback tree](docs/langfuse_traces/fixture.json) | Local export using a labeled model test double |
 | [Qwen3 4B evaluation](docs/langfuse_traces/ollama-eval.json) | **12/12 passed (100%)** with both MCP servers and local Ollama, offline |
 | [Qwen3 4B trace](docs/langfuse_traces/ollama.json) | 8 spans, 149 input tokens, 334 output tokens, 21.35 seconds total |
-| [Hosted traces and Dataset dashboard](docs/langfuse_traces/README.md) | Pending a configured Langfuse project |
 
 Run `uv run pytest -q` for isolated tests and `uv run python scripts/trace_local.py` for a local SDK export using Ollama. Add `--fixture` to test the callback path with no model. The fixture exercises real MCP tools but cannot demonstrate model reliability or token consumption.
 

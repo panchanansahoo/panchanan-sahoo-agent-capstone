@@ -92,7 +92,7 @@ def remote(rows, session):
     client = config.telemetry()
     if not client or not client.auth_check():
         raise SystemExit(
-            "Set valid LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY and LANGFUSE_HOST."
+            "Set valid LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY and LANGFUSE_BASE_URL or LANGFUSE_HOST."
         )
     prompt = prompts.sync(client)
     client.create_dataset(name=DATASET)

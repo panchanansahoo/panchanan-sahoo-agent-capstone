@@ -35,9 +35,14 @@ def telemetry(private=False):
         return None
     from langfuse import Langfuse
 
+    host = os.getenv("LANGFUSE_BASE_URL") or os.getenv("LANGFUSE_HOST")
+    if not host:
+        raise ValueError(
+            "Set LANGFUSE_BASE_URL or LANGFUSE_HOST for your project region."
+        )
     # Web and sample entry points run in separate processes.
     return Langfuse(
-        base_url=os.environ["LANGFUSE_HOST"],
+        base_url=host,
         mask=(lambda **kwargs: "[private]") if private else None,
     )
 
