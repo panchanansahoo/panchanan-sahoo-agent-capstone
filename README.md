@@ -58,7 +58,7 @@ flowchart LR
 1. **Extract skills.** Find whole skill names and normalize aliases against the [versioned vocabulary](src/agent/skills.json). Remove duplicates. Related technologies stay distinct. The score measures mentions. It cannot establish proficiency. The dictionary may miss new skills, ambiguous abbreviations or negated requirements.
 2. **Score the gap.** The tool computes 100 × distinct matches ÷ distinct JD skills, with equal weight and half-up rounding. No overlap returns 0%. No recognized JD skills returns null and general questions. Extra resume skills never reduce coverage.
 3. **Research company & role questions.** Search public web sources (Hacker News Algolia, Stack Overflow, GitHub) using only sanitized company, role, and core skill names (no resume text or private data), then synthesize past/common company & role questions.
-4. **Generate full preparation questions.** Send matched skills, gaps, selected duties, and researched questions to avoid duplicates to the model with `num_ctx=8192` for 5 full preparation questions (`v2`). Validate every question, hint and sample answer with Pydantic, retry malformed JSON once, and save only complete results. Only the tool determines the score.
+4. **Generate full preparation questions & ATS projects.** Send matched skills, gaps, selected duties, and researched questions to avoid duplicates to the model with `num_ctx=8192` for 5 full preparation questions and 2–3 ATS resume project suggestions (`v3`). Validate every question, hint, sample answer, and project bullet with Pydantic, retry malformed JSON once, and save only complete results. Only the tool determines the score.
 
 ## Langfuse setup and evaluation proof
 
