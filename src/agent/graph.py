@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 from datetime import UTC, datetime
 from typing import TypedDict
 from uuid import uuid4
@@ -13,6 +14,8 @@ from src.agent.skills import extract, responsibilities
 from src.agent.tools import call
 from src.config import ROOT, run_config
 from src.models import Documents, Gap, Practice, Receipt, Sheet
+
+logger = logging.getLogger(__name__)
 
 
 class State(TypedDict, total=False):
@@ -129,7 +132,8 @@ async def analyze(
                 config,
             )
             receipt = Receipt.model_validate(saved)
-        except Exception:
+        except Exception as exc:
+            logger.warning("save_prep_sheet failed: %s", type(exc).__name__)
             receipt = Receipt(status="unsaved")
         return {"sheet": data, "receipt": receipt.model_dump(), "tools": events}
 

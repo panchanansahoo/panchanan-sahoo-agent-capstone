@@ -22,7 +22,12 @@ class MockModel:
                             "question": "How would you test this approach?",
                             "hint": "Use a realistic input.",
                             "sample_answer": "Define the expected result, run a small trial and compare outcomes.",
-                        }
+                        },
+                        {
+                            "question": "What trade-offs would you watch in production?",
+                            "hint": "Consider latency and failure recovery.",
+                            "sample_answer": "Monitor p95 latency and add bounded retries with clear error reporting.",
+                        },
                     ]
                 }
             )

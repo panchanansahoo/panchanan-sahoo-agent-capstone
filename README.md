@@ -86,7 +86,7 @@ The grader does not need PrepLoop. To connect the web app, use the same random 3
 uv run uvicorn src.api:app --host 127.0.0.1 --port 8100
 ```
 
-FastAPI serves `GET /health`, `POST /v1/analyze` and `POST /v1/pdf`. The POST routes require server-only bearer authentication. Express supplies `analysisId`, `resumeText`, `jobDescription`, optional `jobTitle` and a signed `saveTicket`. The response contains the [validated sheet](src/models.py) and a saved flag. The local tool sends only the sheet and the short-lived ticket back to Express, which owns account checks and database credentials. No original documents are written to history. Live trace content is masked. For container use, build with `docker build -t preploop-capstone:1.0.0 .` and run the optional prep profile in PrepLoop.
+FastAPI serves `GET /health`, `POST /v1/analyze` and `POST /v1/pdf`. The POST routes require server-only bearer authentication. Express supplies `analysisId`, `resumeText`, `jobDescription`, optional `jobTitle` and a signed `saveTicket`. The response contains the [validated sheet](src/models.py) and a saved flag. The local tool sends only the sheet and the short-lived ticket back to Express, which owns account checks and database credentials. No original documents are written to history. Live trace content is masked. For container use of the web adapter (`src/api.py`; CLI samples require the local checkout with Node.js and `data/`), build with `docker build -t preploop-capstone:1.0.0 .` and run the optional prep profile in PrepLoop.
 
 ## Troubleshooting
 

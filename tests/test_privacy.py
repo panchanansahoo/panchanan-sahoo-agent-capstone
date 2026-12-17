@@ -28,6 +28,29 @@ def test_input_boundaries():
     with pytest.raises(ValidationError):
         Gap(matchScore=0, matchedSkills=[], missingSkills=[])
     assert not any(scores({"error": "timeout"}, {}).values())
+    one_question = {
+        "sheet": {
+            "matchScore": None,
+            "matchedSkills": [],
+            "missingSkills": [],
+            "analysisId": str(uuid4()),
+            "createdAt": "2026-12-16T00:00:00Z",
+            "talkingPoints": ["Describe a recent project."],
+            "practiceQuestions": [
+                {"question": "Q", "hint": "H", "sample_answer": "A"}
+            ],
+        },
+        "mode": "general",
+        "tools": ["read_text_file", "compute_skill_overlap", "save_prep_sheet"],
+        "receipt": {"status": "saved"},
+    }
+    expected = {
+        "matchScore": None,
+        "matchedSkills": [],
+        "missingSkills": [],
+        "mode": "general",
+    }
+    assert scores(one_question, expected)["question_json"] == 0
 
 
 class Fake:

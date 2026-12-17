@@ -17,5 +17,6 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen
       - run: npm ci --ignore-scripts
+      - run: uv run --frozen ruff check .
       - run: uv run --frozen pytest -q
       - run: uv run --frozen python scripts/trace_local.py --fixture
