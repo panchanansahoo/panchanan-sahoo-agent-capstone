@@ -39,6 +39,14 @@ def pdf(sheet: Sheet) -> bytes:
     add("Talking points", "Heading2")
     for point in sheet.talkingPoints:
         add(point)
+    if sheet.projectSuggestions:
+        story.append(Spacer(1, 10))
+        add("ATS resume project suggestions", "Heading2")
+        for i, proj in enumerate(sheet.projectSuggestions, 1):
+            story.append(Spacer(1, 8))
+            add(f"{i}. {proj.title} ({', '.join(proj.targetSkills)})", "Heading3")
+            add(proj.description)
+            add("Resume ATS bullet: " + proj.atsBullet)
     add("Skill-gap & role preparation questions", "Heading2")
     for i, item in enumerate(sheet.practiceQuestions, 1):
         story.append(Spacer(1, 10))

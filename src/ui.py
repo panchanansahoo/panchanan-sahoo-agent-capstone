@@ -149,10 +149,16 @@ HTML = """<!doctype html>
       font-weight: 700; font-size: 0.95rem; cursor: pointer;
     }
     .btn:disabled { opacity: 0.6; cursor: wait; }
-    .btn-secondary {
-      display: inline-block; text-decoration: none; margin-top: 12px; padding: 9px 14px;
-      border-radius: 9px; background: var(--panel-2); border: 1px solid var(--border);
-      color: var(--accent-2); font-weight: 600; font-size: 0.88rem;
+    .btn-top-pdf {
+      display: inline-block; text-decoration: none; padding: 7px 12px;
+      border-radius: 9px; background: rgba(56, 189, 248, 0.14); border: 1px solid var(--accent-2);
+      color: var(--accent-2); font-weight: 700; font-size: 0.82rem; white-space: nowrap;
+    }
+    .btn-top-pdf:hover { background: rgba(56, 189, 248, 0.24); }
+    .score-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .copy-btn {
+      margin-left: 8px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border);
+      background: #0d1426; color: var(--accent-2); font-size: 0.74rem; font-weight: 600; cursor: pointer;
     }
     .score-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .score-num { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; }
@@ -255,7 +261,10 @@ HTML = """<!doctype html>
             <div class="sub">JD Skill Coverage</div>
             <div class="score-num" id="scoreNum">—</div>
           </div>
-          <div class="badge" id="modeBadge">idle</div>
+          <div class="score-actions">
+            <a class="btn-top-pdf hidden" id="pdfLink" target="_blank" rel="noopener">Download Prep Sheet (PDF)</a>
+            <div class="badge" id="modeBadge">idle</div>
+          </div>
         </div>
         <div class="bar"><div class="bar-fill" id="barFill" style="width: 0%"></div></div>
 
@@ -264,6 +273,9 @@ HTML = """<!doctype html>
 
         <div class="sub" style="margin-top: 14px;">Missing Skills</div>
         <div class="chips" id="missingChips"></div>
+
+        <div class="sub" style="margin-top: 16px;">ATS Resume Project Suggestions (Bridge Skill Gaps)</div>
+        <div id="projectsList"><div class="status">Run an analysis to get ATS-aligned project ideas and resume bullets.</div></div>
 
         <div class="sub" style="margin-top: 14px;">Execution Path</div>
         <div class="chips" id="toolChips"></div>
@@ -276,8 +288,6 @@ HTML = """<!doctype html>
 
         <div class="sub" style="margin-top: 14px;">Web Sources</div>
         <div class="chips" id="sourceChips"></div>
-
-        <a class="btn-secondary hidden" id="pdfLink" target="_blank" rel="noopener">Download Prep Sheet (PDF)</a>
       </section>
     </div>
   </div>
@@ -458,6 +468,61 @@ HTML = """<!doctype html>
       });
     }
 
+    function renderProjectCards(container, items) {
+      container.replaceChildren();
+      if (!items || !items.length) {
+        const empty = document.createElement("div");
+        empty.className = "status";
+        empty.textContent = "No additional project suggestions generated for this run.";
+        container.appendChild(empty);
+        return;
+      }
+      items.forEach((proj, idx) => {
+        const box = document.createElement("div");
+        box.className = "q-card";
+
+        const title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = `${idx + 1}. ${proj.title}`;
+
+        const tags = document.createElement("div");
+        tags.className = "chips";
+        tags.style.marginBottom = "8px";
+        for (const sk of proj.targetSkills || []) {
+          const chip = document.createElement("span");
+          chip.className = "chip warn";
+          chip.textContent = sk;
+          tags.appendChild(chip);
+        }
+
+        const desc = document.createElement("div");
+        desc.className = "q-meta";
+        desc.textContent = proj.description;
+
+        const bullet = document.createElement("div");
+        bullet.className = "q-meta";
+        const bStrong = document.createElement("strong");
+        bStrong.textContent = "ATS Resume Bullet: ";
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(proj.atsBullet);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+          } catch {
+            copyBtn.textContent = "Select & Copy";
+          }
+        });
+        bullet.append(bStrong, proj.atsBullet, copyBtn);
+
+        box.append(title, tags, desc, bullet);
+        container.appendChild(box);
+      });
+    }
+
     function renderResult(data) {
       const sheet = data.sheet;
       const score = sheet.matchScore;
@@ -466,6 +531,7 @@ HTML = """<!doctype html>
       document.getElementById("barFill").style.width = (score === null ? 0 : score) + "%";
       renderChips(document.getElementById("matchedChips"), sheet.matchedSkills, "ok", "None");
       renderChips(document.getElementById("missingChips"), sheet.missingSkills, "warn", "None");
+      renderProjectCards(document.getElementById("projectsList"), sheet.projectSuggestions);
       renderChips(document.getElementById("toolChips"), data.tools, "tool", "—");
 
       renderQuestionCards(

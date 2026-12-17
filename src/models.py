@@ -53,8 +53,18 @@ class PracticeItem(Strict):
     sample_answer: Text
 
 
+class ProjectSuggestion(Strict):
+    title: Text
+    targetSkills: list[Skill] = Field(min_length=1, max_length=8)
+    description: Text
+    atsBullet: Text
+
+
 class Practice(Strict):
     practiceQuestions: list[PracticeItem] = Field(min_length=1, max_length=10)
+    projectSuggestions: list[ProjectSuggestion] = Field(
+        default_factory=list, max_length=4
+    )
 
 
 class ResearchSource(Strict):

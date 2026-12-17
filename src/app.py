@@ -77,6 +77,14 @@ async def main(parser, args):
             )
             for key in ["matchedSkills", "missingSkills"]:
                 print(key, ", ".join(sheet[key]) or "—")
+            if sheet.get("projectSuggestions"):
+                print("\n--- ATS Resume Project Suggestions ---")
+                for i, proj in enumerate(sheet["projectSuggestions"], 1):
+                    print(
+                        f"\n{i}. {proj['title']} [{', '.join(proj['targetSkills'])}]\n"
+                        f"Project: {proj['description']}\n"
+                        f"ATS bullet: {proj['atsBullet']}"
+                    )
             for i, question in enumerate(sheet["practiceQuestions"], 1):
                 print(
                     f"\n{i}. {question['question']}\nHint: {question['hint']}\nSample answer: {question['sample_answer']}"

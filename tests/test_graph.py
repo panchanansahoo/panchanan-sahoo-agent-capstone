@@ -43,7 +43,15 @@ class MockModel:
                             "hint": "Cover empty and malformed inputs.",
                             "sample_answer": "Write unit tests for boundary values, invalid payloads, and failure recovery.",
                         },
-                    ]
+                    ],
+                    "projectSuggestions": [
+                        {
+                            "title": "Containerized Redis-Backed Task Queue",
+                            "targetSkills": ["Docker", "Redis"],
+                            "description": "Build a FastAPI worker service packaged with Docker Compose and Redis.",
+                            "atsBullet": "Built a Dockerized task queue using FastAPI and Redis, cutting job retry latency by 35%.",
+                        }
+                    ],
                 }
             )
         )

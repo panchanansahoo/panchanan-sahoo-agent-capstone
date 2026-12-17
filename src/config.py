@@ -77,7 +77,7 @@ def model():
             api_key=api_key,
             base_url=api_base,
             temperature=0.0,
-            max_tokens=2400,
+            max_tokens=3200,
             timeout=150.0,
         )
 
@@ -91,7 +91,7 @@ def model():
         num_ctx=8192,
         temperature=0,
         reasoning=False,
-        num_predict=2400,
+        num_predict=3200,
         client_kwargs={"timeout": 150},
         format=Practice.model_json_schema(),
     )

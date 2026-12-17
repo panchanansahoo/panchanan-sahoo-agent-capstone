@@ -26,7 +26,30 @@ class MockUIModel:
                             "hint": "Use multi-stage builds.",
                             "sample_answer": "Install locked dependencies in a slim image and run as a non-root user.",
                         },
-                    ]
+                        {
+                            "question": "How would you cache hot API responses with Redis?",
+                            "hint": "Set explicit TTLs.",
+                            "sample_answer": "Cache read-heavy keys with short TTLs and invalidate on writes.",
+                        },
+                        {
+                            "question": "How would you deploy zero-downtime updates?",
+                            "hint": "Use readiness probes.",
+                            "sample_answer": "Drain traffic on SIGTERM and pass health checks before routing.",
+                        },
+                        {
+                            "question": "How would you trace slow database queries?",
+                            "hint": "Use EXPLAIN ANALYZE.",
+                            "sample_answer": "Inspect execution plans and add targeted indexes for hot predicates.",
+                        },
+                    ],
+                    "projectSuggestions": [
+                        {
+                            "title": "Containerized API Gateway with Redis Rate Limiting",
+                            "targetSkills": ["Docker", "Redis", "SQL"],
+                            "description": "Deploy a Dockerized service with Redis token-bucket rate limiting and SQL analytics.",
+                            "atsBullet": "Engineered a Dockerized API service with Redis rate limiting and SQL reporting, handling 2k RPS with p95 under 40ms.",
+                        }
+                    ],
                 }
             )
         )
@@ -66,6 +89,8 @@ def test_demo_ui_routes(monkeypatch):
             assert res.status_code == 200, res.text
             payload = res.json()
             assert payload["sheet"]["matchScore"] == 27
+            assert len(payload["sheet"]["projectSuggestions"]) == 1
+            assert "Docker" in payload["sheet"]["projectSuggestions"][0]["targetSkills"]
             assert len(payload["sheet"]["companyQuestions"]) >= 1
             assert payload["sheet"]["researchSources"][0]["title"].startswith("GitHub:")
             assert payload["tools"] == [

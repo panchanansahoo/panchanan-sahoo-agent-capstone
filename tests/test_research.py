@@ -89,5 +89,7 @@ async def test_four_node_graph_populates_company_and_full_questions(monkeypatch,
     assert sheet["jobTitle"] == "Backend Engineer"
     assert len(sheet["practiceQuestions"]) == 5
     assert len(sheet["companyQuestions"]) == 4
+    assert len(sheet["projectSuggestions"]) == 1
+    assert "Docker" in sheet["projectSuggestions"][0]["targetSkills"]
     assert sheet["researchSources"][0]["title"] == "Stripe interview discussion"
     assert (tmp_path / f"{sheet['analysisId']}.pdf").read_bytes().startswith(b"%PDF")
