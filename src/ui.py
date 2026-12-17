@@ -67,7 +67,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="PrepLoop Demo UI", lifespan=lifespan)
 
 HTML = """<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -75,126 +75,369 @@ HTML = """<!doctype html>
   <title>PrepLoop · Skill Gap &amp; Interview Prep Agent</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #131a2e;
-      --panel-2: #19233d;
-      --border: #273558;
-      --text: #e7ecf7;
-      --muted: #9aa8c7;
-      --accent: #5b8cff;
-      --accent-2: #38bdf8;
-      --ok-bg: rgba(34, 197, 94, 0.14);
-      --ok-fg: #6ee7b7;
-      --warn-bg: rgba(245, 158, 11, 0.15);
-      --warn-fg: #fcd34d;
+      --bg: #eceae4;
+      --card: #faf9f6;
+      --card-elevated: #ffffff;
+      --tile: #f1efe9;
+      --input-bg: #f4f2ec;
+      --border: #e1ded6;
+      --border-strong: #cfcbc0;
+      --text: #18191c;
+      --muted: #6c6b66;
+      --pill-active-bg: #18191c;
+      --pill-active-fg: #ffffff;
+      --obsidian-bg: #18191c;
+      --obsidian-tile: #23252a;
+      --obsidian-border: #2e3138;
+      --obsidian-fg: #f7f6f2;
+      --obsidian-muted: #9fa3ac;
+      --mint: #7ad3a0;
+      --mint-bg: rgba(22, 163, 74, 0.12);
+      --mint-fg: #15803d;
+      --amber-bg: rgba(217, 119, 6, 0.13);
+      --amber-fg: #b45309;
+      --obs-ok-bg: rgba(122, 211, 160, 0.16);
+      --obs-ok-fg: #7ad3a0;
+      --obs-warn-bg: rgba(251, 191, 36, 0.15);
+      --obs-warn-fg: #fcd34d;
+      --err-bg: rgba(220, 38, 38, 0.1);
+      --err-fg: #b91c1c;
+      --shadow: 0 1px 2px rgba(24, 25, 28, 0.04), 0 12px 30px rgba(24, 25, 28, 0.05);
+    }
+    html[data-theme="dark"] {
+      --bg: #0f1115;
+      --card: #17191f;
+      --card-elevated: #1d2028;
+      --tile: #21242d;
+      --input-bg: #12141a;
+      --border: #2a2e39;
+      --border-strong: #393e4c;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --pill-active-bg: #f3f4f6;
+      --pill-active-fg: #111318;
+      --obsidian-bg: #111318;
+      --obsidian-tile: #1b1e26;
+      --obsidian-border: #2a2e39;
+      --obsidian-fg: #f3f4f6;
+      --obsidian-muted: #9ca3af;
+      --mint: #7ad3a0;
+      --mint-bg: rgba(122, 211, 160, 0.16);
+      --mint-fg: #7ad3a0;
+      --amber-bg: rgba(251, 191, 36, 0.16);
+      --amber-fg: #fcd34d;
       --err-bg: rgba(239, 68, 68, 0.15);
       --err-fg: #fca5a5;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #18254a, var(--bg) 55%);
+      font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
     }
-    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 48px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
-    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .badge {
-      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem;
-      background: var(--panel-2); border: 1px solid var(--border); color: var(--accent-2);
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 22px 22px 48px; }
+
+    /* Floating top pill bar */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; margin-bottom: 18px;
     }
-    .grid { display: grid; grid-template-columns: 1.02fr 1.08fr; gap: 20px; align-items: start; }
-    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: var(--obsidian-bg); color: var(--obsidian-fg);
+      display: grid; place-items: center; font-weight: 800; font-size: 0.95rem;
+      box-shadow: var(--shadow);
     }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .brand-title { font-weight: 700; font-size: 1.02rem; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .nav-pill-bar {
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 999px; box-shadow: var(--shadow);
+    }
     .tab {
-      flex: 1; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--muted); cursor: pointer; font-weight: 600;
+      padding: 8px 16px; border-radius: 999px; border: 0;
+      background: transparent; color: var(--muted); cursor: pointer;
+      font: inherit; font-weight: 600; font-size: 0.84rem; transition: all 0.18s ease;
     }
-    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--pill-active-bg); color: var(--pill-active-fg); }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-badge {
+      padding: 7px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      box-shadow: var(--shadow);
+    }
+    .theme-btn {
+      padding: 7px 13px; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      cursor: pointer; box-shadow: var(--shadow);
+    }
+
+    /* Bento Hero Row */
+    .hero-grid {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-bottom: 16px;
+    }
+    @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .bento {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; padding: 22px; box-shadow: var(--shadow);
+    }
+    .bento-obsidian {
+      background: var(--obsidian-bg); border: 1px solid var(--obsidian-border);
+      color: var(--obsidian-fg); border-radius: 22px; padding: 22px;
+      box-shadow: 0 14px 34px rgba(17, 19, 24, 0.18);
+    }
+
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .eyebrow {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--muted);
+    }
+    .bento-obsidian .eyebrow { color: var(--obsidian-muted); }
+
+    .score-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-top-pdf {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      padding: 8px 14px; border-radius: 999px;
+      background: var(--pill-active-bg); color: var(--pill-active-fg);
+      font-weight: 700; font-size: 0.8rem; white-space: nowrap;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-top-pdf:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .hero-body {
+      display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 18px; align-items: center;
+    }
+    @media (max-width: 640px) { .hero-body { grid-template-columns: 1fr; } }
+
+    .score-num {
+      font-size: 3.1rem; font-weight: 800; letter-spacing: -0.045em; line-height: 1;
+      margin: 4px 0 10px;
+    }
+    .goal-line { font-size: 0.8rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+    .bar {
+      height: 8px; border-radius: 999px; background: var(--tile);
+      overflow: hidden; margin: 12px 0 8px; border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%; background: linear-gradient(90deg, #18191c, #22c55e);
+      border-radius: 999px; transition: width 0.35s ease;
+    }
+    html[data-theme="dark"] .bar-fill { background: linear-gradient(90deg, #7ad3a0, #38bdf8); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-tile {
+      background: var(--tile); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 3px; }
+
+    /* Obsidian Skills Matrix */
+    .matrix-section + .matrix-section { margin-top: 14px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.77rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .bento-obsidian .chip.ok { background: var(--obs-ok-bg); color: var(--obs-ok-fg); }
+    .bento-obsidian .chip.warn { background: var(--obs-warn-bg); color: var(--obs-warn-fg); }
+    .bento-obsidian .chip.tool {
+      background: var(--obsidian-tile); color: var(--obsidian-muted);
+      border: 1px solid var(--obsidian-border);
+    }
+    .chip.ok { background: var(--mint-bg); color: var(--mint-fg); }
+    .chip.warn { background: var(--amber-bg); color: var(--amber-fg); }
+    .chip.tool { background: var(--tile); color: var(--muted); border: 1px solid var(--border); }
+
+    /* Main Workspace Grid */
+    .work-grid {
+      display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 16px; align-items: start;
+    }
+    @media (max-width: 960px) { .work-grid { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 0.79rem; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
     .label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 0 6px; }
     .label-row label { margin: 0; }
-    .meta-tag { font-size: 0.76rem; color: var(--accent-2); }
+    .meta-tag { font-size: 0.74rem; color: var(--mint-fg); font-weight: 600; }
     select, input, textarea {
-      width: 100%; border-radius: 9px; border: 1px solid var(--border);
-      background: #0d1426; color: var(--text); padding: 10px 12px; font: inherit; font-size: 0.92rem;
+      width: 100%; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); padding: 10px 12px;
+      font: inherit; font-size: 0.89rem; transition: border-color 0.15s ease;
     }
-    textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
+    select:focus, input:focus, textarea:focus {
+      outline: none; border-color: var(--text);
+    }
+    textarea { min-height: 112px; resize: vertical; line-height: 1.5; }
     .row { display: flex; gap: 8px; align-items: center; }
     .row input { flex: 1; }
+
     .dropzone {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--border);
-      background: rgba(13, 20, 38, 0.75); margin-bottom: 8px; transition: border-color 0.2s ease;
+      padding: 10px 12px; border-radius: 14px; border: 1.5px dashed var(--border-strong);
+      background: var(--tile); margin-bottom: 8px; transition: border-color 0.2s ease;
     }
-    .dropzone.drag { border-color: var(--accent-2); background: rgba(56, 189, 248, 0.08); }
-    .drop-hint { font-size: 0.82rem; color: var(--muted); }
+    .dropzone.drag { border-color: var(--text); background: var(--card-elevated); }
+    .drop-hint { font-size: 0.8rem; color: var(--muted); }
+
     .btn-sm {
-      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); font-weight: 600; font-size: 0.82rem;
-      cursor: pointer; white-space: nowrap;
+      padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--card-elevated); color: var(--text); font: inherit;
+      font-weight: 600; font-size: 0.8rem; cursor: pointer; white-space: nowrap;
     }
-    .btn-sm:hover { border-color: var(--accent); }
-    .btn-sm:disabled { opacity: 0.6; cursor: wait; }
+    .btn-sm:hover { border-color: var(--text); }
+    .btn-sm:disabled { opacity: 0.55; cursor: wait; }
+
     .btn {
-      margin-top: 16px; width: 100%; padding: 12px 16px; border-radius: 10px; border: 0;
-      background: linear-gradient(135deg, var(--accent), #3b82f6); color: #fff;
-      font-weight: 700; font-size: 0.95rem; cursor: pointer;
+      margin-top: 16px; width: 100%; padding: 13px 18px; border-radius: 999px; border: 0;
+      background: var(--pill-active-bg); color: var(--pill-active-fg);
+      font: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
-    .btn-top-pdf {
-      display: inline-block; text-decoration: none; padding: 7px 12px;
-      border-radius: 9px; background: rgba(56, 189, 248, 0.14); border: 1px solid var(--accent-2);
-      color: var(--accent-2); font-weight: 700; font-size: 0.82rem; white-space: nowrap;
+    .btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+
+    /* Output Filter Pills & Tactile Cards */
+    .filter-pills {
+      display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+      background: var(--tile); border: 1px solid var(--border); border-radius: 999px;
+      margin-bottom: 14px;
     }
-    .btn-top-pdf:hover { background: rgba(56, 189, 248, 0.24); }
-    .score-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .filter-btn {
+      padding: 6px 12px; border-radius: 999px; border: 0; background: transparent;
+      color: var(--muted); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .filter-btn.active { background: var(--card-elevated); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .section-title {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 16px 0 8px; font-size: 0.82rem; font-weight: 700; color: var(--text);
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    .item-card {
+      margin-top: 10px; padding: 15px 16px; border-radius: 16px;
+      background: var(--card-elevated); border: 1px solid var(--border);
+    }
+    .item-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .num-dot {
+      flex: 0 0 24px; height: 24px; border-radius: 999px;
+      background: var(--obsidian-bg); color: var(--obsidian-fg);
+      display: grid; place-items: center; font-size: 0.74rem; font-weight: 700; margin-top: 1px;
+    }
+    .item-title { font-weight: 700; font-size: 0.93rem; line-height: 1.42; }
+    .item-meta { font-size: 0.84rem; color: var(--muted); margin-top: 6px; line-height: 1.5; padding-left: 34px; }
+    .item-meta strong { color: var(--text); }
+    .item-tags { padding-left: 34px; margin-bottom: 6px; }
+
     .copy-btn {
-      margin-left: 8px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border);
-      background: #0d1426; color: var(--accent-2); font-size: 0.74rem; font-weight: 600; cursor: pointer;
+      margin-left: 8px; padding: 3px 10px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--tile);
+      color: var(--text); font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer;
     }
-    .score-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-    .score-num { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; }
-    .bar { height: 10px; border-radius: 999px; background: #0d1426; overflow: hidden; margin-bottom: 16px; border: 1px solid var(--border); }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #22c55e); transition: width 0.3s ease; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .chip { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
-    .chip.ok { background: var(--ok-bg); color: var(--ok-fg); }
-    .chip.warn { background: var(--warn-bg); color: var(--warn-fg); }
-    .chip.tool { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); }
-    .q-card {
-      margin-top: 12px; padding: 14px; border-radius: 10px;
-      background: var(--panel-2); border: 1px solid var(--border);
+    .status { margin-top: 10px; font-size: 0.83rem; color: var(--muted); }
+    .error {
+      margin-top: 12px; padding: 10px 13px; border-radius: 12px;
+      background: var(--err-bg); color: var(--err-fg); font-size: 0.85rem; font-weight: 500;
     }
-    .q-title { font-weight: 700; margin-bottom: 8px; line-height: 1.4; }
-    .q-meta { font-size: 0.85rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
-    .q-meta strong { color: var(--text); }
-    .status { margin-top: 10px; font-size: 0.86rem; color: var(--muted); }
-    .error { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--err-bg); color: var(--err-fg); font-size: 0.88rem; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <div>
-        <h1>PrepLoop · Skill Gap &amp; Interview Prep Agent</h1>
-        <div class="sub">4-node LangGraph pipeline (extract_skills → score_gap → research_company_questions → generate_questions)</div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">P</div>
+        <div>
+          <div class="brand-title">PrepLoop · Skill Gap &amp; Interview Prep</div>
+          <div class="brand-sub">4-node LangGraph · extract_skills → score_gap → research → generate</div>
+        </div>
       </div>
-      <div class="badge" id="modelBadge">Agent Track · MCP + FastMCP</div>
+
+      <nav class="nav-pill-bar" aria-label="Input mode">
+        <button type="button" class="tab active" id="tabSample">Seeded Sample</button>
+        <button type="button" class="tab" id="tabCustom">Upload &amp; Job Link</button>
+      </nav>
+
+      <div class="top-actions">
+        <div class="pill-badge" id="modelBadge">Agent Track · MCP</div>
+        <button type="button" class="theme-btn" id="themeToggle">☀ Light</button>
+      </div>
     </header>
-    <div class="grid">
-      <section class="card">
-        <div class="tabs">
-          <button type="button" class="tab active" id="tabSample">Seeded Sample</button>
-          <button type="button" class="tab" id="tabCustom">Upload &amp; Job Link</button>
+
+    <section class="hero-grid">
+      <div class="bento">
+        <div class="card-head">
+          <span class="eyebrow">JD Skill Coverage</span>
+          <div class="score-actions">
+            <a class="btn-top-pdf hidden" id="pdfLink" target="_blank" rel="noopener">↓ Download Prep Sheet (PDF)</a>
+            <span class="pill-badge" id="modeBadge">idle</span>
+          </div>
+        </div>
+        <div class="hero-body">
+          <div>
+            <div class="score-num" id="scoreNum">—</div>
+            <div class="bar"><div class="bar-fill" id="barFill" style="width: 0%"></div></div>
+            <div class="goal-line" id="goalLine">Goal: Full JD requirement coverage</div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <div class="kpi-label">Matched Skills</div>
+              <div class="kpi-val" id="kpiMatched">0</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Missing Skills</div>
+              <div class="kpi-val" id="kpiMissing">0</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Prep Questions</div>
+              <div class="kpi-val" id="kpiQuestions">0</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">ATS Projects</div>
+              <div class="kpi-val" id="kpiProjects">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-obsidian" id="skillCard">
+        <div class="card-head">
+          <span class="eyebrow">Skill Gap &amp; Sources</span>
+          <div class="chips" id="toolChips" style="margin-top:0;"></div>
+        </div>
+        <div class="matrix-section">
+          <div class="eyebrow">Matched Skills</div>
+          <div class="chips" id="matchedChips"><span class="chip tool">—</span></div>
+        </div>
+        <div class="matrix-section">
+          <div class="eyebrow">Missing Skills</div>
+          <div class="chips" id="missingChips"><span class="chip tool">—</span></div>
+        </div>
+        <div class="matrix-section">
+          <div class="eyebrow">Web Sources</div>
+          <div class="chips" id="sourceChips"><span class="chip tool">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="work-grid">
+      <section class="bento">
+        <div class="card-head" style="margin-bottom: 6px;">
+          <span class="eyebrow">Candidate &amp; Role Inputs</span>
         </div>
 
         <div id="samplePane">
@@ -204,11 +447,11 @@ HTML = """<!doctype html>
 
         <div id="customPane" class="hidden">
           <div class="label-row">
-            <label>Upload Resume (.pdf, .docx, .txt, .md)</label>
+            <label for="resumeFile">Upload Resume (.pdf, .docx, .txt, .md)</label>
             <span class="meta-tag" id="resumeMeta"></span>
           </div>
           <div class="dropzone" id="resumeDrop">
-            <span class="drop-hint" id="resumeHint">Drop resume file here or choose a file</span>
+            <span class="drop-hint" id="resumeHint">Drop resume file here or browse</span>
             <input id="resumeFile" type="file" accept=".pdf,.docx,.txt,.md" class="hidden" />
             <button type="button" class="btn-sm" id="resumePickBtn">Upload Resume</button>
           </div>
@@ -226,20 +469,21 @@ HTML = """<!doctype html>
             <span class="meta-tag" id="jdMeta"></span>
           </div>
           <div class="row">
-            <input id="jobUrl" type="url" placeholder="https://jobs.lever.co/... or public job posting URL" />
+            <input id="jobUrl" type="url" autocomplete="off" placeholder="https://jobs.lever.co/... or public job posting URL" />
             <button type="button" class="btn-sm" id="fetchJobBtn">Fetch Link</button>
+            <label for="jdFile" class="hidden">Upload Job Description File</label>
             <input id="jdFile" type="file" accept=".pdf,.docx,.txt,.md" class="hidden" />
             <button type="button" class="btn-sm" id="jdPickBtn">Upload JD</button>
           </div>
 
-          <div class="row" style="margin-top: 8px;">
+          <div class="row" style="margin-top: 4px;">
             <div style="flex:1;">
               <label for="company">Company Name (for past question search)</label>
-              <input id="company" type="text" placeholder="e.g. Google, Stripe, Infosys" />
+              <input id="company" type="text" autocomplete="organization" placeholder="e.g. Google, Stripe, Infosys" />
             </div>
             <div style="flex:1;">
               <label for="jobTitle">Job Title / Role (optional)</label>
-              <input id="jobTitle" type="text" placeholder="e.g. Backend Engineer" />
+              <input id="jobTitle" type="text" autocomplete="organization-title" placeholder="e.g. Backend Engineer" />
             </div>
           </div>
         </div>
@@ -255,39 +499,31 @@ HTML = """<!doctype html>
         <div class="error hidden" id="errorBox"></div>
       </section>
 
-      <section class="card" id="resultCard">
-        <div class="score-row">
-          <div>
-            <div class="sub">JD Skill Coverage</div>
-            <div class="score-num" id="scoreNum">—</div>
-          </div>
-          <div class="score-actions">
-            <a class="btn-top-pdf hidden" id="pdfLink" target="_blank" rel="noopener">Download Prep Sheet (PDF)</a>
-            <div class="badge" id="modeBadge">idle</div>
+      <section class="bento" id="resultCard">
+        <div class="card-head" style="margin-bottom: 10px;">
+          <span class="eyebrow">Preparation Plan</span>
+          <div class="filter-pills" role="tablist" aria-label="Filter preparation sections">
+            <button type="button" class="filter-btn active" data-view="all">All</button>
+            <button type="button" class="filter-btn" data-view="projects">ATS Projects</button>
+            <button type="button" class="filter-btn" data-view="prep">Full Prep</button>
+            <button type="button" class="filter-btn" data-view="company">Company Qs</button>
           </div>
         </div>
-        <div class="bar"><div class="bar-fill" id="barFill" style="width: 0%"></div></div>
 
-        <div class="sub">Matched Skills</div>
-        <div class="chips" id="matchedChips"></div>
+        <div data-section="projects">
+          <div class="section-title">ATS Resume Project Suggestions (Bridge Skill Gaps)</div>
+          <div id="projectsList"><div class="status">Run an analysis to get ATS-aligned project ideas and copy-ready resume bullets.</div></div>
+        </div>
 
-        <div class="sub" style="margin-top: 14px;">Missing Skills</div>
-        <div class="chips" id="missingChips"></div>
+        <div data-section="prep">
+          <div class="section-title">Full Preparation Questions</div>
+          <div id="questionsList"><div class="status">Run an analysis to generate full interview preparation questions and a PDF sheet.</div></div>
+        </div>
 
-        <div class="sub" style="margin-top: 16px;">ATS Resume Project Suggestions (Bridge Skill Gaps)</div>
-        <div id="projectsList"><div class="status">Run an analysis to get ATS-aligned project ideas and resume bullets.</div></div>
-
-        <div class="sub" style="margin-top: 14px;">Execution Path</div>
-        <div class="chips" id="toolChips"></div>
-
-        <div class="sub" style="margin-top: 14px;">Full Preparation Questions</div>
-        <div id="questionsList"><div class="status">Run an analysis to generate interview questions and a prep PDF.</div></div>
-
-        <div class="sub" style="margin-top: 16px;">Company &amp; Role Questions (Researched Online)</div>
-        <div id="companyQuestionsList"><div class="status">Company and role web findings appear here.</div></div>
-
-        <div class="sub" style="margin-top: 14px;">Web Sources</div>
-        <div class="chips" id="sourceChips"></div>
+        <div data-section="company">
+          <div class="section-title">Company &amp; Role Questions (Researched Online)</div>
+          <div id="companyQuestionsList"><div class="status">Company and role web findings appear here.</div></div>
+        </div>
       </section>
     </div>
   </div>
@@ -297,6 +533,7 @@ HTML = """<!doctype html>
 
     const tabSample = document.getElementById("tabSample");
     const tabCustom = document.getElementById("tabCustom");
+    const themeToggle = document.getElementById("themeToggle");
     const samplePane = document.getElementById("samplePane");
     const customPane = document.getElementById("customPane");
     const jdToolsPane = document.getElementById("jdToolsPane");
@@ -320,6 +557,23 @@ HTML = """<!doctype html>
     const runBtn = document.getElementById("runBtn");
     const statusLine = document.getElementById("statusLine");
     const errorBox = document.getElementById("errorBox");
+
+    themeToggle.addEventListener("click", () => {
+      const root = document.documentElement;
+      const dark = root.getAttribute("data-theme") === "dark";
+      root.setAttribute("data-theme", dark ? "light" : "dark");
+      themeToggle.textContent = dark ? "☀ Light" : "🌙 Dark";
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const view = btn.getAttribute("data-view");
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("[data-section]").forEach(sec => {
+          sec.classList.toggle("hidden", view !== "all" && sec.getAttribute("data-section") !== view);
+        });
+      });
+    });
 
     function updateCounters() {
       resumeChars.textContent = resumeText.value ? `${resumeText.value.length.toLocaleString()} chars` : "";
@@ -445,25 +699,31 @@ HTML = """<!doctype html>
       }
       items.forEach((item, idx) => {
         const box = document.createElement("div");
-        box.className = "q-card";
+        box.className = "item-card";
 
+        const head = document.createElement("div");
+        head.className = "item-head";
+        const dot = document.createElement("span");
+        dot.className = "num-dot";
+        dot.textContent = String(idx + 1);
         const title = document.createElement("div");
-        title.className = "q-title";
-        title.textContent = `${idx + 1}. ${item.question}`;
+        title.className = "item-title";
+        title.textContent = item.question;
+        head.append(dot, title);
 
         const hint = document.createElement("div");
-        hint.className = "q-meta";
+        hint.className = "item-meta";
         const hStrong = document.createElement("strong");
         hStrong.textContent = "Hint: ";
         hint.append(hStrong, item.hint);
 
         const ans = document.createElement("div");
-        ans.className = "q-meta";
+        ans.className = "item-meta";
         const aStrong = document.createElement("strong");
         aStrong.textContent = "Sample answer: ";
         ans.append(aStrong, item.sample_answer);
 
-        box.append(title, hint, ans);
+        box.append(head, hint, ans);
         container.appendChild(box);
       });
     }
@@ -479,15 +739,20 @@ HTML = """<!doctype html>
       }
       items.forEach((proj, idx) => {
         const box = document.createElement("div");
-        box.className = "q-card";
+        box.className = "item-card";
 
+        const head = document.createElement("div");
+        head.className = "item-head";
+        const dot = document.createElement("span");
+        dot.className = "num-dot";
+        dot.textContent = String(idx + 1);
         const title = document.createElement("div");
-        title.className = "q-title";
-        title.textContent = `${idx + 1}. ${proj.title}`;
+        title.className = "item-title";
+        title.textContent = proj.title;
+        head.append(dot, title);
 
         const tags = document.createElement("div");
-        tags.className = "chips";
-        tags.style.marginBottom = "8px";
+        tags.className = "chips item-tags";
         for (const sk of proj.targetSkills || []) {
           const chip = document.createElement("span");
           chip.className = "chip warn";
@@ -496,11 +761,11 @@ HTML = """<!doctype html>
         }
 
         const desc = document.createElement("div");
-        desc.className = "q-meta";
+        desc.className = "item-meta";
         desc.textContent = proj.description;
 
         const bullet = document.createElement("div");
-        bullet.className = "q-meta";
+        bullet.className = "item-meta";
         const bStrong = document.createElement("strong");
         bStrong.textContent = "ATS Resume Bullet: ";
         const copyBtn = document.createElement("button");
@@ -518,7 +783,7 @@ HTML = """<!doctype html>
         });
         bullet.append(bStrong, proj.atsBullet, copyBtn);
 
-        box.append(title, tags, desc, bullet);
+        box.append(head, tags, desc, bullet);
         container.appendChild(box);
       });
     }
@@ -526,22 +791,33 @@ HTML = """<!doctype html>
     function renderResult(data) {
       const sheet = data.sheet;
       const score = sheet.matchScore;
+      const matched = sheet.matchedSkills || [];
+      const missing = sheet.missingSkills || [];
+      const prepQs = sheet.practiceQuestions || [];
+      const companyQs = sheet.companyQuestions || [];
+      const projects = sheet.projectSuggestions || [];
+
       document.getElementById("scoreNum").textContent = score === null ? "Unavailable" : score + "%";
       document.getElementById("modeBadge").textContent = "mode: " + data.mode;
       document.getElementById("barFill").style.width = (score === null ? 0 : score) + "%";
-      renderChips(document.getElementById("matchedChips"), sheet.matchedSkills, "ok", "None");
-      renderChips(document.getElementById("missingChips"), sheet.missingSkills, "warn", "None");
-      renderProjectCards(document.getElementById("projectsList"), sheet.projectSuggestions);
+      document.getElementById("kpiMatched").textContent = String(matched.length);
+      document.getElementById("kpiMissing").textContent = String(missing.length);
+      document.getElementById("kpiQuestions").textContent = String(prepQs.length + companyQs.length);
+      document.getElementById("kpiProjects").textContent = String(projects.length);
+
+      renderChips(document.getElementById("matchedChips"), matched, "ok", "None");
+      renderChips(document.getElementById("missingChips"), missing, "warn", "None");
+      renderProjectCards(document.getElementById("projectsList"), projects);
       renderChips(document.getElementById("toolChips"), data.tools, "tool", "—");
 
       renderQuestionCards(
         document.getElementById("questionsList"),
-        sheet.practiceQuestions,
+        prepQs,
         "No skill-gap questions returned."
       );
       renderQuestionCards(
         document.getElementById("companyQuestionsList"),
-        sheet.companyQuestions,
+        companyQs,
         "No online company/role questions found for this input."
       );
 
