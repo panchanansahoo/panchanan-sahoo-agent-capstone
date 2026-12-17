@@ -55,7 +55,7 @@ flowchart LR
 
 [The graph](src/agent/graph.py) runs a deterministic sequential pipeline (`recursion_limit=6`). The CLI, Demo UI and Dataset run use both MCP servers via `langchain-mcp-adapters`. The web path takes documents in memory and needs only the local tools.
 
-1. **Extract skills.** Find whole skill names and normalize aliases against the [versioned vocabulary](src/agent/skills.json). Remove duplicates. Related technologies stay distinct. The score measures mentions. It cannot establish proficiency. The dictionary may miss new skills, ambiguous abbreviations or negated requirements.
+1. **Extract skills.** Find whole skill names and normalize aliases against the [versioned vocabulary](src/agent/skills.json) while ignoring negated phrases (`no`, `not`, `without`, `avoid`). Remove duplicates. Related technologies stay distinct. The score measures mentions. It cannot establish proficiency. The dictionary may miss new skills or ambiguous abbreviations.
 2. **Score the gap.** The tool computes 100 × distinct matches ÷ distinct JD skills, with equal weight and half-up rounding. No overlap returns 0%. No recognized JD skills returns null and general questions. Extra resume skills never reduce coverage.
 3. **Research company & role questions.** Search public web sources (Hacker News Algolia, Stack Overflow, GitHub) using only sanitized company, role, and core skill names (no resume text or private data), then synthesize past/common company & role questions.
 4. **Generate full preparation questions & ATS projects.** Send matched skills, gaps, selected duties, and researched questions to avoid duplicates to the model with `num_ctx=8192` for 5 full preparation questions and 2–3 ATS resume project suggestions (`v3`). Validate every question, hint, sample answer, and project bullet with Pydantic, retry malformed JSON once, and save only complete results. Only the tool determines the score.
@@ -81,7 +81,7 @@ The shared callback configuration uses a per-run session and tags. Open the trac
 | [Local MCP regression](tests/test_graph.py) | 12/12 labeled pairs passed with a test question generator |
 | [Failure and fix](eval/failure_case.md) | Missing PHP caused 14% instead of 13%. Corrected result 13% |
 | [Langfuse SDK callback tree](docs/langfuse_traces/fixture.json) | Local export using a labeled model test double |
-| [Qwen3 4B evaluation](docs/langfuse_traces/ollama-eval.json) | **12/12 passed (100%)** with both MCP servers and local Ollama, offline (`v1` baseline) |
+| [Qwen3 4B evaluation](docs/langfuse_traces/ollama-eval.json) | **12/12 passed (100%)** with both MCP servers and local Ollama, offline (`v3`) |
 | [Qwen3 4B trace](docs/langfuse_traces/ollama.json) | 10 spans (4 nodes), 1,395 input tokens, 1,337 output tokens, 77.58 seconds total |
 
 Run `uv run pytest -q` for isolated tests and `uv run python scripts/trace_local.py` for a local SDK export using Ollama. Add `--fixture` to test the callback path with no model. The fixture exercises real MCP tools but cannot demonstrate model reliability or token consumption.

@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from eval.run_eval import scores
 from src.agent.graph import practice, sample_path
+from src.agent.skills import extract
 from src.api import app
 from src.models import Gap, Practice
 
@@ -51,6 +52,38 @@ def test_input_boundaries():
         "mode": "general",
     }
     assert scores(one_question, expected)["question_json"] == 0
+    assert extract("Python, not R, without Docker, no PHP required") == ["Python"]
+    assert extract("Experience: no. Skills: Python, SQL") == ["Python", "SQL"]
+    gaps_no_project = {
+        "sheet": {
+            "matchScore": 0,
+            "matchedSkills": [],
+            "missingSkills": ["Docker"],
+            "analysisId": str(uuid4()),
+            "createdAt": "2026-12-16T00:00:00Z",
+            "talkingPoints": ["Describe a recent project."],
+            "practiceQuestions": [
+                {"question": f"Q{i}", "hint": "H", "sample_answer": "A"}
+                for i in range(4)
+            ],
+            "projectSuggestions": [],
+        },
+        "mode": "gaps",
+        "tools": ["read_text_file", "compute_skill_overlap", "save_prep_sheet"],
+        "receipt": {"status": "saved"},
+    }
+    assert (
+        scores(
+            gaps_no_project,
+            {
+                "matchScore": 0,
+                "matchedSkills": [],
+                "missingSkills": ["Docker"],
+                "mode": "gaps",
+            },
+        )["question_json"]
+        == 0
+    )
 
 
 class Fake:

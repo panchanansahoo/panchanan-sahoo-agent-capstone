@@ -18,6 +18,12 @@ _PATTERN = re.compile(
 )
 
 
+_NEGATION = re.compile(
+    r"\b(?:no|not|without|avoid|exclude|excluding)\s+(?:prior\s+)?(?:experience\s+(?:with|in)\s+)?$",
+    re.I,
+)
+
+
 def extract(text: str) -> list[str]:
     result = set()
     for hit in _PATTERN.finditer(text):
@@ -26,6 +32,9 @@ def extract(text: str) -> list[str]:
         if word.casefold() == "go" and re.match(
             r"(?:-to| to| live| ahead)\b", text[hit.end() :], re.IGNORECASE
         ):
+            continue
+        clause = re.split(r"[.!?;,\n]", text[: hit.start()])[-1]
+        if _NEGATION.search(clause):
             continue
         result.add(_NAMES[word.casefold()])
     return sorted(result)

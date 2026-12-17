@@ -32,7 +32,8 @@ def scores(output, expected):
                         sheet.matchedSkills == expected["matchedSkills"]
                         and sheet.missingSkills == expected["missingSkills"],
                         output["mode"] == expected["mode"] == sheet.mode,
-                        len(sheet.practiceQuestions) >= 4,
+                        len(sheet.practiceQuestions) >= 4
+                        and (sheet.mode != "gaps" or len(sheet.projectSuggestions) >= 1),
                         output["tools"]
                         == [
                             "read_text_file",
@@ -48,12 +49,15 @@ def scores(output, expected):
         return dict.fromkeys(CHECKS, 0)
 
 
-async def run_case(tools, llm, key, session, client=None, prompt=None):
+async def run_case(
+    tools, llm, key, session, client=None, prompt=None, *, with_research=False
+):
     try:
         result = await analyze(
             tools,
             llm,
             sample=key,
+            enable_web_research=with_research,
             channel="eval",
             client=client,
             session=session,
@@ -64,11 +68,13 @@ async def run_case(tools, llm, key, session, client=None, prompt=None):
         return {"error": type(exc).__name__}
 
 
-async def offline(rows, session, llm=None):
+async def offline(rows, session, llm=None, *, with_research=False):
     llm = llm or config.model()
     async with connect("eval") as tools:
         for row in rows:
-            output = await run_case(tools, llm, row["id"], session)
+            output = await run_case(
+                tools, llm, row["id"], session, with_research=with_research
+            )
             report(row["id"], output, row["expected"])
 
 
@@ -86,7 +92,7 @@ def report(key, output, expected):
     return values
 
 
-def remote(rows, session, llm=None):
+def remote(rows, session, llm=None, *, with_research=False):
     from langfuse import Evaluation
 
     client = config.telemetry()
@@ -115,7 +121,13 @@ def remote(rows, session, llm=None):
     async def task(*, item, **kwargs):
         async with connect("eval") as tools:
             return await run_case(
-                tools, llm, item.input["sample"], session, client, prompt
+                tools,
+                llm,
+                item.input["sample"],
+                session,
+                client,
+                prompt,
+                with_research=with_research,
             )
 
     def evaluate(*, input, output, expected_output, **kwargs):
@@ -141,6 +153,11 @@ def main():
     parser.add_argument(
         "--offline", action="store_true", help="Run without uploading metrics to Langfuse"
     )
+    parser.add_argument(
+        "--with-research",
+        action="store_true",
+        help="Enable live internet research inside research_company_questions",
+    )
     args = parser.parse_args()
     rows = json.loads(Path(__file__).with_name("dataset.json").read_text())
     if not 10 <= len({r["id"] for r in rows}) == len(rows) <= 15:
@@ -150,9 +167,9 @@ def main():
     active_model = getattr(llm, "model", config.MODEL)
     url = None
     if args.offline:
-        asyncio.run(offline(rows, session, llm))
+        asyncio.run(offline(rows, session, llm, with_research=args.with_research))
     else:
-        url = remote(rows, session, llm)
+        url = remote(rows, session, llm, with_research=args.with_research)
     passed = sum(v["pass"] for v in results.values())
     report_path = config.ROOT / "outputs" / "eval" / "report.json"
     report_path.parent.mkdir(parents=True, exist_ok=True)
