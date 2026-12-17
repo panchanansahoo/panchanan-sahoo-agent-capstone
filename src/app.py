@@ -13,7 +13,7 @@ from src.agent.graph import analyze
 from src.agent.tools import connect
 
 
-async def main():
+def parse_args():
     parser = argparse.ArgumentParser(
         description="Compare a seeded resume and JD and save a practice PDF."
     )
@@ -25,7 +25,17 @@ async def main():
         action="store_true",
         help="Publish the local version to Langfuse",
     )
-    args = parser.parse_args()
+    parser.add_argument(
+        "--ui",
+        action="store_true",
+        help="Launch the local browser demo UI",
+    )
+    parser.add_argument("--host", default="127.0.0.1", help="Bind host for --ui")
+    parser.add_argument("--port", type=int, default=8501, help="Port for --ui")
+    return parser, parser.parse_args()
+
+
+async def main(parser, args):
     client = config.telemetry()
     if args.sync_prompts and not client:
         parser.error("Set Langfuse credentials before syncing prompts")
@@ -56,4 +66,10 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    _parser, _args = parse_args()
+    if _args.ui:
+        import uvicorn
+
+        uvicorn.run("src.ui:app", host=_args.host, port=_args.port)
+    else:
+        asyncio.run(main(_parser, _args))

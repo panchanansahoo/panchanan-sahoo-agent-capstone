@@ -20,7 +20,13 @@ The launcher installs locked dependencies, locates or pulls `qwen3:4b`, uses the
 
 The default `kaggle-11` example covers Angular, FastAPI and Vue.js. Three of eleven JD skills gives **27%**. The terminal shows the saved path under `outputs/demo/`. Use a sample ID from [sample_queries.json](data/sample_queries.json) to try another comparison.
 
-### Equivalent manual steps
+```sh
+uv run python src/app.py --ui
+```
+
+Opens a local browser demo UI at `http://127.0.0.1:8501` where you can run any seeded sample or paste custom resume/JD text and download the generated PDF.
+
+### Equivalent manual CLI steps
 
 ```sh
 ollama pull qwen3:4b
