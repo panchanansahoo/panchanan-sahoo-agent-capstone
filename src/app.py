@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import socket
 import sys
 from pathlib import Path
 
@@ -31,8 +32,23 @@ def parse_args():
         help="Launch the local browser demo UI",
     )
     parser.add_argument("--host", default="127.0.0.1", help="Bind host for --ui")
-    parser.add_argument("--port", type=int, default=8501, help="Port for --ui")
+    parser.add_argument(
+        "--port", type=int, default=None, help="Port for --ui (defaults to 8501+)"
+    )
     return parser, parser.parse_args()
+
+
+def pick_port(host: str, requested: int | None) -> int:
+    if requested is not None:
+        return requested
+    for port in range(8501, 8520):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            try:
+                sock.bind((host, port))
+                return port
+            except OSError:
+                continue
+    return 8501
 
 
 async def main(parser, args):
@@ -70,6 +86,8 @@ if __name__ == "__main__":
     if _args.ui:
         import uvicorn
 
-        uvicorn.run("src.ui:app", host=_args.host, port=_args.port)
+        port = pick_port(_args.host, _args.port)
+        print(f"Open PrepLoop UI at http://{_args.host}:{port}", flush=True)
+        uvicorn.run("src.ui:app", host=_args.host, port=port)
     else:
         asyncio.run(main(_parser, _args))
