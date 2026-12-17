@@ -22,8 +22,28 @@ def ollama_reachable(base_url: str) -> bool:
         return False
 
 
-def _api_settings() -> tuple[str, str, str]:
-    key = (os.getenv("OPENAI_API_KEY") or os.getenv("LLM_API_KEY") or "").strip()
+def _api_settings(provider: str = "auto") -> tuple[str, str, str]:
+    groq_key = (os.getenv("GROQ_API_KEY") or "").strip()
+    openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
+    generic_key = (os.getenv("LLM_API_KEY") or "").strip()
+    use_groq = provider == "groq" or (
+        provider == "auto" and bool(groq_key) and not openai_key and not generic_key
+    )
+    if use_groq:
+        key = groq_key or generic_key
+        base = (
+            os.getenv("GROQ_BASE_URL")
+            or os.getenv("LLM_BASE_URL")
+            or "https://api.groq.com/openai/v1"
+        ).strip()
+        name = (
+            os.getenv("GROQ_MODEL")
+            or os.getenv("LLM_MODEL")
+            or "llama-3.3-70b-versatile"
+        ).strip()
+        return key, base, name
+
+    key = openai_key or generic_key
     base = (
         os.getenv("OPENAI_BASE_URL")
         or os.getenv("LLM_BASE_URL")
@@ -37,20 +57,19 @@ def _api_settings() -> tuple[str, str, str]:
 
 def model():
     provider = (os.getenv("LLM_PROVIDER") or "auto").strip().lower()
-    if provider not in {"auto", "ollama", "api"}:
-        raise ValueError("LLM_PROVIDER must be one of: auto, ollama, api.")
+    if provider not in {"auto", "ollama", "groq", "api"}:
+        raise ValueError("LLM_PROVIDER must be one of: auto, ollama, groq, api.")
 
     ollama_base = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
     ollama_model = os.getenv("OLLAMA_MODEL", MODEL)
-    api_key, api_base, api_model = _api_settings()
+    api_key, api_base, api_model = _api_settings(provider)
 
-    if provider == "api" or (
+    if provider in {"groq", "api"} or (
         provider == "auto" and api_key and not ollama_reachable(ollama_base)
     ):
         if not api_key:
-            raise ValueError(
-                "Set OPENAI_API_KEY (or LLM_API_KEY) when LLM_PROVIDER=api."
-            )
+            missing = "GROQ_API_KEY" if provider == "groq" else "OPENAI_API_KEY (or GROQ_API_KEY / LLM_API_KEY)"
+            raise ValueError(f"Set {missing} when LLM_PROVIDER={provider}.")
         from src.llm import OpenAICompatChatModel
 
         return OpenAICompatChatModel(

@@ -208,3 +208,22 @@ def test_api_provider_requires_key(monkeypatch):
     monkeypatch.setenv("LLM_API_KEY", "")
     with pytest.raises(ValueError, match="OPENAI_API_KEY"):
         config.model()
+
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    with pytest.raises(ValueError, match="GROQ_API_KEY"):
+        config.model()
+
+
+def test_groq_auto_selection(monkeypatch):
+    monkeypatch.setenv("OLLAMA_BASE_URL", _closed_port_url())
+    monkeypatch.setenv("LLM_PROVIDER", "auto")
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test_key_123")
+    monkeypatch.delenv("GROQ_BASE_URL", raising=False)
+    monkeypatch.delenv("GROQ_MODEL", raising=False)
+    llm = config.model()
+    assert llm.api_key == "gsk_test_key_123"
+    assert llm.base_url == "https://api.groq.com/openai/v1"
+    assert llm.model == "llama-3.3-70b-versatile"

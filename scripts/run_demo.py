@@ -43,9 +43,10 @@ info = json.loads(
             "-c",
             (
                 "import json, os, src.config as c; "
-                "key, _, api_model = c._api_settings(); "
+                "provider = (os.getenv('LLM_PROVIDER') or 'auto').strip().lower(); "
+                "key, _, api_model = c._api_settings(provider); "
                 "print(json.dumps({"
-                "'provider': (os.getenv('LLM_PROVIDER') or 'auto').strip().lower(), "
+                "'provider': provider, "
                 "'ollama_host': os.getenv('OLLAMA_HOST') or os.getenv('OLLAMA_BASE_URL', 'http://127.0.0.1:11434'), "
                 "'ollama_model': os.getenv('OLLAMA_MODEL', c.MODEL), "
                 "'api_ready': bool(key), "
@@ -59,10 +60,11 @@ info = json.loads(
 )
 os.environ.setdefault("OLLAMA_HOST", info["ollama_host"])
 provider = info["provider"]
-if provider == "api":
+if provider in {"groq", "api"}:
     if not info["api_ready"]:
-        raise SystemExit("Set OPENAI_API_KEY (or LLM_API_KEY) when LLM_PROVIDER=api.")
-    print(f"Using API model {info['api_model']} (LLM_PROVIDER=api).", flush=True)
+        key_name = "GROQ_API_KEY" if provider == "groq" else "OPENAI_API_KEY (or GROQ_API_KEY)"
+        raise SystemExit(f"Set {key_name} when LLM_PROVIDER={provider}.")
+    print(f"Using API model {info['api_model']} (LLM_PROVIDER={provider}).", flush=True)
 else:
     server_up, has_model = ollama_status(info["ollama_host"], info["ollama_model"])
     if not has_model:
@@ -82,6 +84,6 @@ else:
         else:
             raise SystemExit(
                 f"Ollama model {info['ollama_model']!r} is not reachable at {info['ollama_host']}. "
-                "Start Ollama / pull the model, or set OPENAI_API_KEY in .env for API fallback."
+                "Start Ollama / pull the model, or set GROQ_API_KEY / OPENAI_API_KEY in .env for API fallback."
             )
 run("uv", "run", "--frozen", "--no-dev", "python", "src/app.py", *sys.argv[1:])
