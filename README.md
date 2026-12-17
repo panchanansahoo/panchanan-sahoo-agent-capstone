@@ -24,7 +24,7 @@ The default `kaggle-11` example covers Angular, FastAPI and Vue.js. Three of ele
 uv run python src/app.py --ui
 ```
 
-Opens a local browser demo UI at `http://127.0.0.1:8501` where you can run any seeded sample or paste custom resume/JD text and download the generated PDF.
+Opens a local browser demo UI at `http://127.0.0.1:8501` where you can run any seeded sample, upload a resume or JD file (`.pdf`, `.docx`, `.txt`, `.md`), or fetch a public job-apply link and download the generated PDF.
 
 ### Equivalent manual CLI steps
 

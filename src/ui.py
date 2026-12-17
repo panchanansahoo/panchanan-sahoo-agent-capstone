@@ -5,13 +5,20 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src import config
 from src.agent.graph import analyze, sample_path
 from src.agent.tools import connect
+from src.ingest import MAX_UPLOAD_BYTES, extract_document_text, fetch_job_posting
+
+
+class JobUrlRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    url: str = Field(min_length=8, max_length=2048)
 
 
 class DemoRequest(BaseModel):
@@ -20,16 +27,19 @@ class DemoRequest(BaseModel):
     sample: str | None = Field(default=None, min_length=1, max_length=64)
     resumeText: str | None = Field(default=None, min_length=1, max_length=60000)
     jobDescription: str | None = Field(default=None, min_length=1, max_length=60000)
+    jobUrl: str | None = Field(default=None, min_length=8, max_length=2048)
     jobTitle: str = Field(default="", max_length=160)
 
     @model_validator(mode="after")
     def validate_choice(self):
         if self.sample is not None:
-            if self.resumeText is not None or self.jobDescription is not None:
-                raise ValueError("Provide either sample or custom resume/JD text.")
+            if any(v is not None for v in (self.resumeText, self.jobDescription, self.jobUrl)):
+                raise ValueError("Provide either sample or custom resume/JD input.")
             return self
-        if not (self.resumeText and self.jobDescription):
-            raise ValueError("Provide both resumeText and jobDescription.")
+        if not self.resumeText:
+            raise ValueError("Provide resumeText or upload a resume file.")
+        if not (self.jobDescription or self.jobUrl):
+            raise ValueError("Provide jobDescription, upload a JD file, or enter a jobUrl.")
         return self
 
 
@@ -60,7 +70,7 @@ HTML = """<!doctype html>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
-  <title>PrepLoop · Skill Gap & Interview Prep Agent</title>
+  <title>PrepLoop · Skill Gap &amp; Interview Prep Agent</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -86,16 +96,16 @@ HTML = """<!doctype html>
       color: var(--text);
       min-height: 100vh;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 48px; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
     h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
     .badge {
       padding: 6px 12px; border-radius: 999px; font-size: 0.8rem;
       background: var(--panel-2); border: 1px solid var(--border); color: var(--accent-2);
     }
-    .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 20px; align-items: start; }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .grid { display: grid; grid-template-columns: 1.02fr 1.08fr; gap: 20px; align-items: start; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
     .card {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 14px; padding: 20px; box-shadow: 0 12px 30px rgba(0,0,0,0.25);
@@ -107,11 +117,30 @@ HTML = """<!doctype html>
     }
     .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     label { display: block; font-size: 0.82rem; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 0 6px; }
+    .label-row label { margin: 0; }
+    .meta-tag { font-size: 0.76rem; color: var(--accent-2); }
     select, input, textarea {
       width: 100%; border-radius: 9px; border: 1px solid var(--border);
       background: #0d1426; color: var(--text); padding: 10px 12px; font: inherit; font-size: 0.92rem;
     }
     textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row input { flex: 1; }
+    .dropzone {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--border);
+      background: rgba(13, 20, 38, 0.75); margin-bottom: 8px; transition: border-color 0.2s ease;
+    }
+    .dropzone.drag { border-color: var(--accent-2); background: rgba(56, 189, 248, 0.08); }
+    .drop-hint { font-size: 0.82rem; color: var(--muted); }
+    .btn-sm {
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-weight: 600; font-size: 0.82rem;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-sm:hover { border-color: var(--accent); }
+    .btn-sm:disabled { opacity: 0.6; cursor: wait; }
     .btn {
       margin-top: 16px; width: 100%; padding: 12px 16px; border-radius: 10px; border: 0;
       background: linear-gradient(135deg, var(--accent), #3b82f6); color: #fff;
@@ -139,7 +168,7 @@ HTML = """<!doctype html>
     .q-title { font-weight: 700; margin-bottom: 8px; line-height: 1.4; }
     .q-meta { font-size: 0.85rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
     .q-meta strong { color: var(--text); }
-    .status { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
+    .status { margin-top: 10px; font-size: 0.86rem; color: var(--muted); }
     .error { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--err-bg); color: var(--err-fg); font-size: 0.88rem; }
     .hidden { display: none; }
   </style>
@@ -157,7 +186,7 @@ HTML = """<!doctype html>
       <section class="card">
         <div class="tabs">
           <button type="button" class="tab active" id="tabSample">Seeded Sample</button>
-          <button type="button" class="tab" id="tabCustom">Custom Resume &amp; JD</button>
+          <button type="button" class="tab" id="tabCustom">Upload &amp; Job Link</button>
         </div>
 
         <div id="samplePane">
@@ -166,15 +195,44 @@ HTML = """<!doctype html>
         </div>
 
         <div id="customPane" class="hidden">
+          <div class="label-row">
+            <label>Upload Resume (.pdf, .docx, .txt, .md)</label>
+            <span class="meta-tag" id="resumeMeta"></span>
+          </div>
+          <div class="dropzone" id="resumeDrop">
+            <span class="drop-hint" id="resumeHint">Drop resume file here or choose a file</span>
+            <input id="resumeFile" type="file" accept=".pdf,.docx,.txt,.md" class="hidden" />
+            <button type="button" class="btn-sm" id="resumePickBtn">Upload Resume</button>
+          </div>
+        </div>
+
+        <div class="label-row">
+          <label for="resumeText">Resume Text</label>
+          <span class="meta-tag" id="resumeChars"></span>
+        </div>
+        <textarea id="resumeText" placeholder="Upload a resume file above or paste resume text..."></textarea>
+
+        <div id="jdToolsPane" class="hidden">
+          <div class="label-row">
+            <label for="jobUrl">Job Apply Link (or upload JD file)</label>
+            <span class="meta-tag" id="jdMeta"></span>
+          </div>
+          <div class="row">
+            <input id="jobUrl" type="url" placeholder="https://jobs.lever.co/... or public job posting URL" />
+            <button type="button" class="btn-sm" id="fetchJobBtn">Fetch Link</button>
+            <input id="jdFile" type="file" accept=".pdf,.docx,.txt,.md" class="hidden" />
+            <button type="button" class="btn-sm" id="jdPickBtn">Upload JD</button>
+          </div>
+
           <label for="jobTitle">Job Title (optional)</label>
           <input id="jobTitle" type="text" placeholder="e.g. Backend Engineer" />
         </div>
 
-        <label for="resumeText">Resume Text</label>
-        <textarea id="resumeText" placeholder="Paste candidate resume text..."></textarea>
-
-        <label for="jdText">Job Description</label>
-        <textarea id="jdText" placeholder="Paste job description text..."></textarea>
+        <div class="label-row">
+          <label for="jdText">Job Description</label>
+          <span class="meta-tag" id="jdChars"></span>
+        </div>
+        <textarea id="jdText" placeholder="Fetch from a job link, upload a JD file, or paste job description text..."></textarea>
 
         <button type="button" class="btn" id="runBtn">Analyze Skill Gap &amp; Generate Prep</button>
         <div class="status" id="statusLine">Ready.</div>
@@ -197,7 +255,7 @@ HTML = """<!doctype html>
         <div class="sub" style="margin-top: 14px;">Missing Skills</div>
         <div class="chips" id="missingChips"></div>
 
-        <div class="sub" style="margin-top: 14px;">MCP Tool Execution Order</div>
+        <div class="sub" style="margin-top: 14px;">Execution Path</div>
         <div class="chips" id="toolChips"></div>
 
         <div class="sub" style="margin-top: 14px;">Targeted Practice Questions</div>
@@ -215,7 +273,20 @@ HTML = """<!doctype html>
     const tabCustom = document.getElementById("tabCustom");
     const samplePane = document.getElementById("samplePane");
     const customPane = document.getElementById("customPane");
+    const jdToolsPane = document.getElementById("jdToolsPane");
     const sampleSelect = document.getElementById("sampleSelect");
+    const resumeFile = document.getElementById("resumeFile");
+    const resumePickBtn = document.getElementById("resumePickBtn");
+    const resumeDrop = document.getElementById("resumeDrop");
+    const resumeHint = document.getElementById("resumeHint");
+    const resumeMeta = document.getElementById("resumeMeta");
+    const resumeChars = document.getElementById("resumeChars");
+    const jdFile = document.getElementById("jdFile");
+    const jdPickBtn = document.getElementById("jdPickBtn");
+    const jobUrl = document.getElementById("jobUrl");
+    const fetchJobBtn = document.getElementById("fetchJobBtn");
+    const jdMeta = document.getElementById("jdMeta");
+    const jdChars = document.getElementById("jdChars");
     const jobTitle = document.getElementById("jobTitle");
     const resumeText = document.getElementById("resumeText");
     const jdText = document.getElementById("jdText");
@@ -223,15 +294,39 @@ HTML = """<!doctype html>
     const statusLine = document.getElementById("statusLine");
     const errorBox = document.getElementById("errorBox");
 
+    function updateCounters() {
+      resumeChars.textContent = resumeText.value ? `${resumeText.value.length.toLocaleString()} chars` : "";
+      jdChars.textContent = jdText.value ? `${jdText.value.length.toLocaleString()} chars` : "";
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove("hidden");
+    }
+
+    function clearError() {
+      errorBox.classList.add("hidden");
+    }
+
     function setMode(next) {
       mode = next;
+      clearError();
       tabSample.classList.toggle("active", next === "sample");
       tabCustom.classList.toggle("active", next === "custom");
       samplePane.classList.toggle("hidden", next !== "sample");
       customPane.classList.toggle("hidden", next !== "custom");
+      jdToolsPane.classList.toggle("hidden", next !== "custom");
       resumeText.readOnly = next === "sample";
       jdText.readOnly = next === "sample";
-      if (next === "sample") fillSelectedSample();
+      if (next === "sample") {
+        fillSelectedSample();
+      } else {
+        if (samples.some(s => s.id === sampleSelect.value) && resumeMeta.textContent === "" && jdMeta.textContent === "") {
+          resumeText.value = "";
+          jdText.value = "";
+        }
+        updateCounters();
+      }
     }
 
     function fillSelectedSample() {
@@ -239,6 +334,58 @@ HTML = """<!doctype html>
       if (found) {
         resumeText.value = found.resumeText;
         jdText.value = found.jobDescription;
+        updateCounters();
+      }
+    }
+
+    async function uploadToField(file, targetTextarea, metaEl, hintEl) {
+      if (!file) return;
+      clearError();
+      statusLine.textContent = `Extracting text from ${file.name}...`;
+      const form = new FormData();
+      form.append("file", file);
+      try {
+        const res = await fetch("/api/extract-file", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not extract text from file");
+        targetTextarea.value = data.text;
+        metaEl.textContent = `${data.filename} (${data.chars.toLocaleString()} chars)`;
+        if (hintEl) hintEl.textContent = `Loaded: ${data.filename}`;
+        updateCounters();
+        statusLine.textContent = `Extracted ${data.chars.toLocaleString()} characters from ${data.filename}.`;
+      } catch (err) {
+        showError(err.message);
+        statusLine.textContent = "File extraction failed.";
+      }
+    }
+
+    async function fetchJobFromUrl() {
+      const url = jobUrl.value.trim();
+      if (!url) {
+        showError("Paste a public job posting URL first.");
+        return;
+      }
+      clearError();
+      fetchJobBtn.disabled = true;
+      statusLine.textContent = "Fetching job posting from URL...";
+      try {
+        const res = await fetch("/api/fetch-job", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not fetch job posting");
+        if (data.jobTitle && !jobTitle.value.trim()) jobTitle.value = data.jobTitle;
+        jdText.value = data.jobDescription;
+        jdMeta.textContent = "Fetched from link";
+        updateCounters();
+        statusLine.textContent = "Job description loaded from link.";
+      } catch (err) {
+        showError(err.message);
+        statusLine.textContent = "Could not fetch job link.";
+      } finally {
+        fetchJobBtn.disabled = false;
       }
     }
 
@@ -307,15 +454,43 @@ HTML = """<!doctype html>
     tabSample.addEventListener("click", () => setMode("sample"));
     tabCustom.addEventListener("click", () => setMode("custom"));
     sampleSelect.addEventListener("change", fillSelectedSample);
+    resumeText.addEventListener("input", updateCounters);
+    jdText.addEventListener("input", updateCounters);
+
+    resumePickBtn.addEventListener("click", () => resumeFile.click());
+    resumeFile.addEventListener("change", () => uploadToField(resumeFile.files[0], resumeText, resumeMeta, resumeHint));
+    jdPickBtn.addEventListener("click", () => jdFile.click());
+    jdFile.addEventListener("change", () => uploadToField(jdFile.files[0], jdText, jdMeta, null));
+    fetchJobBtn.addEventListener("click", fetchJobFromUrl);
+
+    resumeDrop.addEventListener("dragover", e => { e.preventDefault(); resumeDrop.classList.add("drag"); });
+    resumeDrop.addEventListener("dragleave", () => resumeDrop.classList.remove("drag"));
+    resumeDrop.addEventListener("drop", e => {
+      e.preventDefault();
+      resumeDrop.classList.remove("drag");
+      if (e.dataTransfer.files[0]) uploadToField(e.dataTransfer.files[0], resumeText, resumeMeta, resumeHint);
+    });
 
     runBtn.addEventListener("click", async () => {
-      errorBox.classList.add("hidden");
+      clearError();
       runBtn.disabled = true;
       statusLine.textContent = "Running 3-stage pipeline via MCP + LLM...";
       try {
-        const body = mode === "sample"
-          ? { sample: sampleSelect.value }
-          : { resumeText: resumeText.value, jobDescription: jdText.value, jobTitle: jobTitle.value };
+        let body;
+        if (mode === "sample") {
+          body = { sample: sampleSelect.value };
+        } else {
+          const rText = resumeText.value.trim();
+          const jText = jdText.value.trim();
+          const jUrl = jobUrl.value.trim();
+          if (!rText) throw new Error("Upload a resume file or paste resume text first.");
+          if (!jText && !jUrl) throw new Error("Paste a job description, upload a JD file, or enter a job apply link.");
+          body = {
+            resumeText: rText,
+            jobTitle: jobTitle.value.trim(),
+            ...(jText ? { jobDescription: jText } : { jobUrl: jUrl }),
+          };
+        }
         const res = await fetch("/api/analyze", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -323,11 +498,16 @@ HTML = """<!doctype html>
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Analysis failed");
+        if (data.fetchedJob) {
+          if (data.fetchedJob.jobTitle && !jobTitle.value.trim()) jobTitle.value = data.fetchedJob.jobTitle;
+          jdText.value = data.fetchedJob.jobDescription;
+          jdMeta.textContent = "Fetched from link";
+          updateCounters();
+        }
         renderResult(data);
         statusLine.textContent = "Completed and saved PDF.";
       } catch (err) {
-        errorBox.textContent = err.message;
-        errorBox.classList.remove("hidden");
+        showError(err.message);
         statusLine.textContent = "Failed.";
       } finally {
         runBtn.disabled = false;
@@ -381,8 +561,31 @@ def list_samples():
     return {"model": active_model, "samples": items}
 
 
+@app.post("/api/extract-file")
+async def extract_file(file: UploadFile = File(...)):
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    try:
+        text = extract_document_text(file.filename or "", data)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from None
+    return {
+        "filename": Path(file.filename or "document").name,
+        "text": text,
+        "chars": len(text),
+    }
+
+
+@app.post("/api/fetch-job")
+async def fetch_job(body: JobUrlRequest):
+    try:
+        return await fetch_job_posting(body.url)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from None
+
+
 @app.post("/api/analyze")
 async def analyze_demo(body: DemoRequest):
+    fetched_job = None
     try:
         if body.sample is not None:
             result = await analyze(
@@ -394,11 +597,17 @@ async def analyze_demo(body: DemoRequest):
                 session=uuid4().hex,
             )
         else:
+            jd_text = body.jobDescription
+            job_title = body.jobTitle
+            if not jd_text and body.jobUrl:
+                fetched_job = await fetch_job_posting(body.jobUrl)
+                jd_text = fetched_job["jobDescription"]
+                job_title = job_title or fetched_job["jobTitle"]
             req = CustomInput(
                 analysisId=uuid4(),
                 resumeText=body.resumeText or "",
-                jobDescription=body.jobDescription or "",
-                jobTitle=body.jobTitle,
+                jobDescription=jd_text or "",
+                jobTitle=job_title,
             )
             result = await analyze(
                 app.state.tools,
@@ -427,6 +636,7 @@ async def analyze_demo(body: DemoRequest):
         "tools": result["tools"],
         "receipt": result["receipt"],
         "pdfUrl": pdf_url,
+        "fetchedJob": fetched_job,
     }
 
 
