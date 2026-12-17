@@ -18,20 +18,22 @@ def run(command, *args):
     subprocess.run([exe, *args], cwd=root, check=True)
 
 
-def model_ready(base_url: str, target: str) -> bool:
+def ollama_status(base_url: str, target: str) -> tuple[bool, bool]:
+    """Return (server_reachable, model_present) for the configured Ollama host."""
     url = base_url if "://" in base_url else f"http://{base_url}"
     try:
         with urllib.request.urlopen(f"{url.rstrip('/')}/api/tags", timeout=3) as res:
             names = {m.get("name", "") for m in json.load(res).get("models", [])}
-        return target in names or (":" not in target and f"{target}:latest" in names)
+        present = target in names or (":" not in target and f"{target}:latest" in names)
+        return True, present
     except (OSError, ValueError):
-        return False
+        return False, False
 
 
 run("uv", "sync", "--frozen", "--no-dev")
 run("npm", "ci", "--ignore-scripts", "--no-fund", "--no-audit")
-if not os.getenv("OLLAMA_HOST"):
-    host = subprocess.check_output(
+info = json.loads(
+    subprocess.check_output(
         [
             "uv",
             "run",
@@ -39,35 +41,47 @@ if not os.getenv("OLLAMA_HOST"):
             "--no-dev",
             "python",
             "-c",
-            "import os, src.config; print(os.getenv('OLLAMA_BASE_URL','http://127.0.0.1:11434'))",
+            (
+                "import json, os, src.config as c; "
+                "key, _, api_model = c._api_settings(); "
+                "print(json.dumps({"
+                "'provider': (os.getenv('LLM_PROVIDER') or 'auto').strip().lower(), "
+                "'ollama_host': os.getenv('OLLAMA_HOST') or os.getenv('OLLAMA_BASE_URL', 'http://127.0.0.1:11434'), "
+                "'ollama_model': os.getenv('OLLAMA_MODEL', c.MODEL), "
+                "'api_ready': bool(key), "
+                "'api_model': api_model"
+                "}))"
+            ),
         ],
         cwd=root,
         text=True,
     )
-    os.environ["OLLAMA_HOST"] = host.strip()
-model = subprocess.check_output(
-    [
-        "uv",
-        "run",
-        "--frozen",
-        "--no-dev",
-        "python",
-        "-c",
-        "from src.config import MODEL;print(MODEL)",
-    ],
-    cwd=root,
-    text=True,
-).strip()
-base_url = os.environ["OLLAMA_HOST"]
-if not model_ready(base_url, model):
-    exe = shutil.which("ollama")
-    if not exe:
-        raise SystemExit(
-            f"Ollama model {model!r} is not reachable at {base_url}. "
-            "Start Ollama or install the ollama CLI and add it to PATH."
-        )
-    if subprocess.run(
-        [exe, "show", model], stdout=subprocess.DEVNULL, check=False
-    ).returncode:
-        run("ollama", "pull", model)
+)
+os.environ.setdefault("OLLAMA_HOST", info["ollama_host"])
+provider = info["provider"]
+if provider == "api":
+    if not info["api_ready"]:
+        raise SystemExit("Set OPENAI_API_KEY (or LLM_API_KEY) when LLM_PROVIDER=api.")
+    print(f"Using API model {info['api_model']} (LLM_PROVIDER=api).", flush=True)
+else:
+    server_up, has_model = ollama_status(info["ollama_host"], info["ollama_model"])
+    if not has_model:
+        exe = shutil.which("ollama")
+        if server_up and exe:
+            if subprocess.run(
+                [exe, "show", info["ollama_model"]],
+                stdout=subprocess.DEVNULL,
+                check=False,
+            ).returncode:
+                run("ollama", "pull", info["ollama_model"])
+        elif provider == "auto" and info["api_ready"]:
+            print(
+                f"Ollama unavailable at {info['ollama_host']}; using API fallback ({info['api_model']}).",
+                flush=True,
+            )
+        else:
+            raise SystemExit(
+                f"Ollama model {info['ollama_model']!r} is not reachable at {info['ollama_host']}. "
+                "Start Ollama / pull the model, or set OPENAI_API_KEY in .env for API fallback."
+            )
 run("uv", "run", "--frozen", "--no-dev", "python", "src/app.py", *sys.argv[1:])

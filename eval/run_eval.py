@@ -64,8 +64,8 @@ async def run_case(tools, llm, key, session, client=None, prompt=None):
         return {"error": type(exc).__name__}
 
 
-async def offline(rows, session):
-    llm = config.model()
+async def offline(rows, session, llm=None):
+    llm = llm or config.model()
     async with connect("eval") as tools:
         for row in rows:
             output = await run_case(tools, llm, row["id"], session)
@@ -86,7 +86,7 @@ def report(key, output, expected):
     return values
 
 
-def remote(rows, session):
+def remote(rows, session, llm=None):
     from langfuse import Evaluation
 
     client = config.telemetry()
@@ -94,6 +94,8 @@ def remote(rows, session):
         raise SystemExit(
             "Set valid LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY and LANGFUSE_BASE_URL or LANGFUSE_HOST."
         )
+    llm = llm or config.model()
+    active_model = getattr(llm, "model", config.MODEL)
     prompt = prompts.sync(client)
     client.create_dataset(name=DATASET)
     for row in rows:
@@ -113,7 +115,7 @@ def remote(rows, session):
     async def task(*, item, **kwargs):
         async with connect("eval") as tools:
             return await run_case(
-                tools, config.model(), item.input["sample"], session, client, prompt
+                tools, llm, item.input["sample"], session, client, prompt
             )
 
     def evaluate(*, input, output, expected_output, **kwargs):
@@ -127,7 +129,7 @@ def remote(rows, session):
         task=task,
         evaluators=[evaluate],
         max_concurrency=1,
-        metadata={"model": config.MODEL, "prompt_version": prompts.VERSION},
+        metadata={"model": active_model, "prompt_version": prompts.VERSION},
     )
     client.flush()
     print(experiment.format())
@@ -137,18 +139,20 @@ def remote(rows, session):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--offline", action="store_true", help="Run Ollama without uploading metrics"
+        "--offline", action="store_true", help="Run without uploading metrics to Langfuse"
     )
     args = parser.parse_args()
     rows = json.loads(Path(__file__).with_name("dataset.json").read_text())
     if not 10 <= len({r["id"] for r in rows}) == len(rows) <= 15:
         raise SystemExit("Expected 10 to 15 unique cases")
     session = uuid4().hex
+    llm = config.model()
+    active_model = getattr(llm, "model", config.MODEL)
     url = None
     if args.offline:
-        asyncio.run(offline(rows, session))
+        asyncio.run(offline(rows, session, llm))
     else:
-        url = remote(rows, session)
+        url = remote(rows, session, llm)
     passed = sum(v["pass"] for v in results.values())
     report_path = config.ROOT / "outputs" / "eval" / "report.json"
     report_path.parent.mkdir(parents=True, exist_ok=True)
@@ -156,7 +160,7 @@ def main():
         json.dumps(
             {
                 "session": session,
-                "model": config.MODEL,
+                "model": active_model,
                 "dataset_run": url,
                 "passed": passed,
                 "total": len(rows),

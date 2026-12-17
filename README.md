@@ -10,7 +10,7 @@ The narrated walkthrough uses a synthetic voice and public samples. It shows the
 
 ## Quick start
 
-Use Python 3.12 or 3.13, [uv](https://docs.astral.sh/uv/), Node.js 24 with npm and [Ollama](https://ollama.com/download). Start the Ollama application or run `ollama serve` in a separate terminal. Open a terminal in this checkout. Local generation needs no hosted model key. The initial install and model pull require network access.
+Use Python 3.12 or 3.13, [uv](https://docs.astral.sh/uv/), Node.js 24 with npm and [Ollama](https://ollama.com/download). Start the Ollama application or run `ollama serve` in a separate terminal. Open a terminal in this checkout. Local generation needs no hosted model key. If Ollama is unavailable, set `OPENAI_API_KEY` (and optionally `OPENAI_BASE_URL` / `OPENAI_MODEL`, or `LLM_PROVIDER=api`) in `.env` to fall back to any OpenAI-compatible API. The initial install and model pull require network access.
 
 ```sh
 python scripts/run_demo.py
@@ -90,6 +90,6 @@ FastAPI serves `GET /health`, `POST /v1/analyze` and `POST /v1/pdf`. The POST ro
 
 ## Troubleshooting
 
-- If the model is unavailable, check `ollama list`, `OLLAMA_BASE_URL` and whether the service is running. Allow time for the initial pull and warm-up.
+- If the model is unavailable, check `ollama list`, `OLLAMA_BASE_URL` and whether the service is running. Allow time for the initial pull and warm-up. To run without Ollama, set `OPENAI_API_KEY` (plus optional `OPENAI_BASE_URL` and `OPENAI_MODEL`, or `LLM_PROVIDER=api`) in `.env`.
 - For missing sample tools, check Node 24 and rerun `npm ci --ignore-scripts`. Restrict the filesystem server to `data/samples`.
 - If the evaluation cannot authenticate, check the project and regional host. Local tests work without Langfuse credentials. A local trace export does not create a hosted run.
