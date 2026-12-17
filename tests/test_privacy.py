@@ -83,6 +83,11 @@ def test_web(monkeypatch):
     monkeypatch.setenv("PREP_AGENT_TOKEN", token)
     monkeypatch.setenv("PREP_STORAGE_URL", "")
     monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "")
+
+    async def no_web(*args, **kwargs):
+        return {"sources": [], "snippets": []}
+
+    monkeypatch.setattr("src.agent.graph.search_interview_questions", no_web)
     body = {
         "analysisId": str(uuid4()),
         "jobTitle": "Private title",
@@ -104,11 +109,13 @@ def test_web(monkeypatch):
         assert result.status_code == 200, result.text
         sheet = result.json()["sheet"]
         assert sheet["matchScore"] is None and not result.json()["saved"]
-        assert json.loads(app.state.llm.calls[0]) == {
-            "matchedSkills": [],
-            "missingSkills": [],
-            "responsibilities": ["Lead planning workshops."],
-        }
+        payload = json.loads(app.state.llm.calls[-1])
+        assert payload["matchedSkills"] == []
+        assert payload["missingSkills"] == []
+        assert payload["responsibilities"] == ["Lead planning workshops."]
+        all_prompts = "\n".join(app.state.llm.calls)
+        assert "sentinel@test.invalid" not in all_prompts
+        assert "recruiter@private.invalid" not in all_prompts
         assert client.post("/v1/pdf", json=sheet, headers=headers).content.startswith(
             b"%PDF"
         )

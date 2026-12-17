@@ -216,7 +216,7 @@ def _find_job_posting(node: Any) -> dict[str, Any] | None:
     return None
 
 
-def _extract_json_ld(raw_html: str) -> tuple[str, str] | None:
+def _extract_json_ld(raw_html: str) -> tuple[str, str, str] | None:
     for match in _LD_JSON_RE.finditer(raw_html):
         try:
             data = json.loads(html.unescape(match.group(1)).strip())
@@ -239,7 +239,7 @@ def _extract_json_ld(raw_html: str) -> tuple[str, str] | None:
                 sections.append(_strip_html(value))
         description = _clean_text("\n\n".join(sections))
         if len(description) >= 40:
-            return title[:160], description
+            return company[:120], title[:160], description
     return None
 
 
@@ -293,10 +293,14 @@ async def fetch_job_posting(url: str, *, transport=None) -> dict[str, str]:
         raise ValueError("Job posting page exceeds the 1.5 MB size limit.")
 
     if media == "text/plain":
-        title, description = "", _clean_text(res.text)
+        company, title, description = "", "", _clean_text(res.text)
     else:
         parsed = _extract_json_ld(res.text)
-        title, description = parsed if parsed else _extract_html_text(res.text)
+        if parsed:
+            company, title, description = parsed
+        else:
+            company = ""
+            title, description = _extract_html_text(res.text)
 
     if len(description) < 40:
         raise ValueError(
@@ -304,6 +308,7 @@ async def fetch_job_posting(url: str, *, transport=None) -> dict[str, str]:
             "Please paste the job description or upload a JD file."
         )
     return {
+        "company": company[:120],
         "jobTitle": title[:160],
         "jobDescription": description,
         "sourceUrl": current_url,

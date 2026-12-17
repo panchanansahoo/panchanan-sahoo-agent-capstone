@@ -28,6 +28,7 @@ class DemoRequest(BaseModel):
     resumeText: str | None = Field(default=None, min_length=1, max_length=60000)
     jobDescription: str | None = Field(default=None, min_length=1, max_length=60000)
     jobUrl: str | None = Field(default=None, min_length=8, max_length=2048)
+    company: str = Field(default="", max_length=120)
     jobTitle: str = Field(default="", max_length=160)
 
     @model_validator(mode="after")
@@ -47,6 +48,7 @@ class CustomInput(BaseModel):
     analysisId: UUID
     resumeText: str
     jobDescription: str
+    company: str = ""
     jobTitle: str = ""
     saveTicket: str | None = None
 
@@ -178,7 +180,7 @@ HTML = """<!doctype html>
     <header>
       <div>
         <h1>PrepLoop · Skill Gap &amp; Interview Prep Agent</h1>
-        <div class="sub">Deterministic 3-stage LangGraph pipeline (extract_skills → score_gap → generate_questions)</div>
+        <div class="sub">4-node LangGraph pipeline (extract_skills → score_gap → research_company_questions → generate_questions)</div>
       </div>
       <div class="badge" id="modelBadge">Agent Track · MCP + FastMCP</div>
     </header>
@@ -224,8 +226,16 @@ HTML = """<!doctype html>
             <button type="button" class="btn-sm" id="jdPickBtn">Upload JD</button>
           </div>
 
-          <label for="jobTitle">Job Title (optional)</label>
-          <input id="jobTitle" type="text" placeholder="e.g. Backend Engineer" />
+          <div class="row" style="margin-top: 8px;">
+            <div style="flex:1;">
+              <label for="company">Company Name (for past question search)</label>
+              <input id="company" type="text" placeholder="e.g. Google, Stripe, Infosys" />
+            </div>
+            <div style="flex:1;">
+              <label for="jobTitle">Job Title / Role (optional)</label>
+              <input id="jobTitle" type="text" placeholder="e.g. Backend Engineer" />
+            </div>
+          </div>
         </div>
 
         <div class="label-row">
@@ -258,8 +268,14 @@ HTML = """<!doctype html>
         <div class="sub" style="margin-top: 14px;">Execution Path</div>
         <div class="chips" id="toolChips"></div>
 
-        <div class="sub" style="margin-top: 14px;">Targeted Practice Questions</div>
+        <div class="sub" style="margin-top: 14px;">Full Preparation Questions</div>
         <div id="questionsList"><div class="status">Run an analysis to generate interview questions and a prep PDF.</div></div>
+
+        <div class="sub" style="margin-top: 16px;">Company &amp; Role Questions (Researched Online)</div>
+        <div id="companyQuestionsList"><div class="status">Company and role web findings appear here.</div></div>
+
+        <div class="sub" style="margin-top: 14px;">Web Sources</div>
+        <div class="chips" id="sourceChips"></div>
 
         <a class="btn-secondary hidden" id="pdfLink" target="_blank" rel="noopener">Download Prep Sheet (PDF)</a>
       </section>
@@ -287,6 +303,7 @@ HTML = """<!doctype html>
     const fetchJobBtn = document.getElementById("fetchJobBtn");
     const jdMeta = document.getElementById("jdMeta");
     const jdChars = document.getElementById("jdChars");
+    const company = document.getElementById("company");
     const jobTitle = document.getElementById("jobTitle");
     const resumeText = document.getElementById("resumeText");
     const jdText = document.getElementById("jdText");
@@ -376,6 +393,7 @@ HTML = """<!doctype html>
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Could not fetch job posting");
+        if (data.company && !company.value.trim()) company.value = data.company;
         if (data.jobTitle && !jobTitle.value.trim()) jobTitle.value = data.jobTitle;
         jdText.value = data.jobDescription;
         jdMeta.textContent = "Fetched from link";
@@ -406,19 +424,16 @@ HTML = """<!doctype html>
       }
     }
 
-    function renderResult(data) {
-      const sheet = data.sheet;
-      const score = sheet.matchScore;
-      document.getElementById("scoreNum").textContent = score === null ? "Unavailable" : score + "%";
-      document.getElementById("modeBadge").textContent = "mode: " + data.mode;
-      document.getElementById("barFill").style.width = (score === null ? 0 : score) + "%";
-      renderChips(document.getElementById("matchedChips"), sheet.matchedSkills, "ok", "None");
-      renderChips(document.getElementById("missingChips"), sheet.missingSkills, "warn", "None");
-      renderChips(document.getElementById("toolChips"), data.tools, "tool", "—");
-
-      const qList = document.getElementById("questionsList");
-      qList.replaceChildren();
-      sheet.practiceQuestions.forEach((item, idx) => {
+    function renderQuestionCards(container, items, emptyText) {
+      container.replaceChildren();
+      if (!items || !items.length) {
+        const empty = document.createElement("div");
+        empty.className = "status";
+        empty.textContent = emptyText;
+        container.appendChild(empty);
+        return;
+      }
+      items.forEach((item, idx) => {
         const box = document.createElement("div");
         box.className = "q-card";
 
@@ -439,8 +454,51 @@ HTML = """<!doctype html>
         ans.append(aStrong, item.sample_answer);
 
         box.append(title, hint, ans);
-        qList.appendChild(box);
+        container.appendChild(box);
       });
+    }
+
+    function renderResult(data) {
+      const sheet = data.sheet;
+      const score = sheet.matchScore;
+      document.getElementById("scoreNum").textContent = score === null ? "Unavailable" : score + "%";
+      document.getElementById("modeBadge").textContent = "mode: " + data.mode;
+      document.getElementById("barFill").style.width = (score === null ? 0 : score) + "%";
+      renderChips(document.getElementById("matchedChips"), sheet.matchedSkills, "ok", "None");
+      renderChips(document.getElementById("missingChips"), sheet.missingSkills, "warn", "None");
+      renderChips(document.getElementById("toolChips"), data.tools, "tool", "—");
+
+      renderQuestionCards(
+        document.getElementById("questionsList"),
+        sheet.practiceQuestions,
+        "No skill-gap questions returned."
+      );
+      renderQuestionCards(
+        document.getElementById("companyQuestionsList"),
+        sheet.companyQuestions,
+        "No online company/role questions found for this input."
+      );
+
+      const sourceEl = document.getElementById("sourceChips");
+      sourceEl.replaceChildren();
+      const sources = sheet.researchSources || [];
+      if (!sources.length) {
+        const span = document.createElement("span");
+        span.className = "chip tool";
+        span.textContent = "None";
+        sourceEl.appendChild(span);
+      } else {
+        for (const src of sources) {
+          const a = document.createElement("a");
+          a.className = "chip tool";
+          a.href = src.url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.style.textDecoration = "none";
+          a.textContent = src.title;
+          sourceEl.appendChild(a);
+        }
+      }
 
       const pdfLink = document.getElementById("pdfLink");
       if (data.pdfUrl) {
@@ -474,7 +532,7 @@ HTML = """<!doctype html>
     runBtn.addEventListener("click", async () => {
       clearError();
       runBtn.disabled = true;
-      statusLine.textContent = "Running 3-stage pipeline via MCP + LLM...";
+      statusLine.textContent = "Running 4-node pipeline via MCP + Web Research + LLM...";
       try {
         let body;
         if (mode === "sample") {
@@ -487,6 +545,7 @@ HTML = """<!doctype html>
           if (!jText && !jUrl) throw new Error("Paste a job description, upload a JD file, or enter a job apply link.");
           body = {
             resumeText: rText,
+            company: company.value.trim(),
             jobTitle: jobTitle.value.trim(),
             ...(jText ? { jobDescription: jText } : { jobUrl: jUrl }),
           };
@@ -499,6 +558,7 @@ HTML = """<!doctype html>
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Analysis failed");
         if (data.fetchedJob) {
+          if (data.fetchedJob.company && !company.value.trim()) company.value = data.fetchedJob.company;
           if (data.fetchedJob.jobTitle && !jobTitle.value.trim()) jobTitle.value = data.fetchedJob.jobTitle;
           jdText.value = data.fetchedJob.jobDescription;
           jdMeta.textContent = "Fetched from link";
@@ -598,15 +658,18 @@ async def analyze_demo(body: DemoRequest):
             )
         else:
             jd_text = body.jobDescription
+            company_name = body.company
             job_title = body.jobTitle
             if not jd_text and body.jobUrl:
                 fetched_job = await fetch_job_posting(body.jobUrl)
                 jd_text = fetched_job["jobDescription"]
+                company_name = company_name or fetched_job.get("company", "")
                 job_title = job_title or fetched_job["jobTitle"]
             req = CustomInput(
                 analysisId=uuid4(),
                 resumeText=body.resumeText or "",
                 jobDescription=jd_text or "",
+                company=company_name,
                 jobTitle=job_title,
             )
             result = await analyze(

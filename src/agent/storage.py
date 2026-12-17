@@ -23,7 +23,12 @@ def pdf(sheet: Sheet) -> bytes:
         story.append(Paragraph(escape(text), styles[style]))
 
     add("PREPLOOP   /   INTERVIEW PRACTICE", "Heading3")
-    add(sheet.jobTitle or "Interview prep", "Title")
+    title = (
+        f"{sheet.company} — {sheet.jobTitle}"
+        if sheet.company and sheet.jobTitle
+        else (sheet.jobTitle or sheet.company or "Interview prep")
+    )
+    add(title, "Title")
     add(sheet.createdAt.date().isoformat())
     if sheet.matchScore is None:
         add("Coverage unavailable", "Heading2")
@@ -34,13 +39,25 @@ def pdf(sheet: Sheet) -> bytes:
     add("Talking points", "Heading2")
     for point in sheet.talkingPoints:
         add(point)
+    add("Skill-gap & role preparation questions", "Heading2")
     for i, item in enumerate(sheet.practiceQuestions, 1):
+        story.append(Spacer(1, 10))
+        add(f"{i}. {item.question}", "Heading3")
+        add("Hint: " + item.hint)
+        add("Sample answer: " + item.sample_answer)
+    if sheet.companyQuestions:
+        story.append(Spacer(1, 14))
+        add("Company & role questions researched online", "Heading2")
+        for i, item in enumerate(sheet.companyQuestions, 1):
+            story.append(Spacer(1, 10))
+            add(f"{i}. {item.question}", "Heading3")
+            add("Hint: " + item.hint)
+            add("Sample answer: " + item.sample_answer)
+    if sheet.researchSources:
         story.append(Spacer(1, 12))
-        add(f"{i}. {item.question}", "Heading2")
-        add("Hint", "Heading3")
-        add(item.hint)
-        add("Sample answer", "Heading3")
-        add(item.sample_answer)
+        add("Public web sources", "Heading3")
+        for src in sheet.researchSources:
+            add(f"{src.title}: {src.url}")
     doc.build(story)
     return out.getvalue()
 

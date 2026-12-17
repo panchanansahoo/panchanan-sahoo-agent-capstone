@@ -54,14 +54,22 @@ class PracticeItem(Strict):
 
 
 class Practice(Strict):
-    practiceQuestions: list[PracticeItem] = Field(min_length=1, max_length=6)
+    practiceQuestions: list[PracticeItem] = Field(min_length=1, max_length=10)
+
+
+class ResearchSource(Strict):
+    title: Text
+    url: str = Field(min_length=8, max_length=2048)
 
 
 class Sheet(Gap, Practice):
     analysisId: UUID
     createdAt: datetime
+    company: str = Field(default="", max_length=120)
     jobTitle: str = Field(default="", max_length=160)
-    talkingPoints: list[Text] = Field(min_length=1, max_length=6)
+    talkingPoints: list[Text] = Field(min_length=1, max_length=8)
+    companyQuestions: list[PracticeItem] = Field(default_factory=list, max_length=6)
+    researchSources: list[ResearchSource] = Field(default_factory=list, max_length=6)
 
 
 class Receipt(Strict):
@@ -71,5 +79,6 @@ class Receipt(Strict):
 
 class Request(Documents):
     analysisId: UUID
+    company: str = Field(default="", max_length=120)
     jobTitle: str = Field(default="", max_length=160)
     saveTicket: str = Field(min_length=20, max_length=1024)

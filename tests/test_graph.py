@@ -28,6 +28,21 @@ class MockModel:
                             "hint": "Consider latency and failure recovery.",
                             "sample_answer": "Monitor p95 latency and add bounded retries with clear error reporting.",
                         },
+                        {
+                            "question": "How would you debug a slow query or bottleneck?",
+                            "hint": "Measure before optimizing.",
+                            "sample_answer": "Inspect query plans and profile endpoints before adding targeted indexes or caching.",
+                        },
+                        {
+                            "question": "How would you structure schema changes with zero downtime?",
+                            "hint": "Think expand and contract.",
+                            "sample_answer": "Add backward-compatible columns first, backfill data, then switch reads and clean up.",
+                        },
+                        {
+                            "question": "How do you validate edge cases before shipping?",
+                            "hint": "Cover empty and malformed inputs.",
+                            "sample_answer": "Write unit tests for boundary values, invalid payloads, and failure recovery.",
+                        },
                     ]
                 }
             )

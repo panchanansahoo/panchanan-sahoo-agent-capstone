@@ -32,7 +32,7 @@ def scores(output, expected):
                         sheet.matchedSkills == expected["matchedSkills"]
                         and sheet.missingSkills == expected["missingSkills"],
                         output["mode"] == expected["mode"] == sheet.mode,
-                        len(sheet.practiceQuestions) == 2,
+                        len(sheet.practiceQuestions) >= 4,
                         output["tools"]
                         == [
                             "read_text_file",

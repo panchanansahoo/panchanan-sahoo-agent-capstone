@@ -34,6 +34,19 @@ class MockUIModel:
 
 def test_demo_ui_routes(monkeypatch):
     monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "")
+
+    async def fake_web_search(company, role, skills):
+        return {
+            "sources": [
+                {
+                    "title": "GitHub: backend-interview-questions",
+                    "url": "https://github.com/example/backend-interview-questions",
+                }
+            ],
+            "snippets": ["How does FastAPI handle async dependencies?"],
+        }
+
+    monkeypatch.setattr("src.agent.graph.search_interview_questions", fake_web_search)
     created_pdf = None
     try:
         with TestClient(app) as client:
@@ -53,6 +66,8 @@ def test_demo_ui_routes(monkeypatch):
             assert res.status_code == 200, res.text
             payload = res.json()
             assert payload["sheet"]["matchScore"] == 27
+            assert len(payload["sheet"]["companyQuestions"]) >= 1
+            assert payload["sheet"]["researchSources"][0]["title"].startswith("GitHub:")
             assert payload["tools"] == [
                 "read_text_file",
                 "compute_skill_overlap",
@@ -122,6 +137,7 @@ def test_demo_ui_routes(monkeypatch):
 
             async def fake_fetch(url):
                 return {
+                    "company": "Acme Cloud",
                     "jobTitle": "Cloud Engineer",
                     "jobDescription": "Build services with Python, Docker, and Kubernetes.",
                     "sourceUrl": url,

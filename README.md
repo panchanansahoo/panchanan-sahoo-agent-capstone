@@ -43,20 +43,22 @@ All twelve pairs are seeded in Git. Six are de-identified excerpts from [Jainish
 
 ```mermaid
 flowchart LR
-  CLI[CLI sample] --> X
+  CLI[CLI / Demo UI] --> X
   WEB[Private FastAPI request] --> X
-  X[extract_skills] --> S[score_gap] --> G[generate_questions]
+  X[extract_skills] --> S[score_gap] --> R[research_company_questions] --> G[generate_questions]
   X -. sample files only .-> F[Filesystem MCP]
   S --> C[FastMCP compute_skill_overlap]
-  G --> O[Ollama Qwen3 4B]
+  R --> W[Public Web Sources: HN / SO / GitHub]
+  G --> O[Ollama Qwen3 4B / API Fallback]
   G --> P[FastMCP save_prep_sheet]
 ```
 
-[The graph](src/agent/graph.py) has exactly three nodes and a recursion limit of 6. The CLI and Dataset run use both MCP servers via `langchain-mcp-adapters`. The web path takes documents in memory and needs only the local tools.
+[The graph](src/agent/graph.py) runs a deterministic sequential pipeline (`recursion_limit=6`). The CLI, Demo UI and Dataset run use both MCP servers via `langchain-mcp-adapters`. The web path takes documents in memory and needs only the local tools.
 
 1. **Extract skills.** Find whole skill names and normalize aliases against the [versioned vocabulary](src/agent/skills.json). Remove duplicates. Related technologies stay distinct. The score measures mentions. It cannot establish proficiency. The dictionary may miss new skills, ambiguous abbreviations or negated requirements.
 2. **Score the gap.** The tool computes 100 × distinct matches ÷ distinct JD skills, with equal weight and half-up rounding. No overlap returns 0%. No recognized JD skills returns null and general questions. Extra resume skills never reduce coverage.
-3. **Generate questions.** Send only matched skills, gaps and selected duties to the local model with `num_ctx=8192`. Validate question, hint and sample answer with Pydantic. Retry malformed JSON once within the same node. Save only complete results. Only the tool determines the score.
+3. **Research company & role questions.** Search public web sources (Hacker News Algolia, Stack Overflow, GitHub) using only sanitized company, role, and core skill names (no resume text or private data), then synthesize past/common company & role questions.
+4. **Generate full preparation questions.** Send matched skills, gaps, selected duties, and researched questions to avoid duplicates to the model with `num_ctx=8192` for 5 full preparation questions (`v2`). Validate every question, hint and sample answer with Pydantic, retry malformed JSON once, and save only complete results. Only the tool determines the score.
 
 ## Langfuse setup and evaluation proof
 

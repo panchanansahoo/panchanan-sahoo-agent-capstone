@@ -21,6 +21,8 @@ def parse_args():
     parser.add_argument(
         "--sample", default="kaggle-11", help="ID from data/sample_queries.json"
     )
+    parser.add_argument("--company", default="", help="Optional target company name")
+    parser.add_argument("--role", default="", help="Optional target role title")
     parser.add_argument(
         "--sync-prompts",
         action="store_true",
@@ -59,7 +61,13 @@ async def main(parser, args):
     try:
         async with connect() as tools:
             result = await analyze(
-                tools, config.model(), sample=args.sample, client=client, prompt=prompt
+                tools,
+                config.model(),
+                sample=args.sample,
+                company=args.company,
+                job_title=args.role,
+                client=client,
+                prompt=prompt,
             )
             sheet = result["sheet"]
             print(
@@ -73,6 +81,16 @@ async def main(parser, args):
                 print(
                     f"\n{i}. {question['question']}\nHint: {question['hint']}\nSample answer: {question['sample_answer']}"
                 )
+            if sheet.get("companyQuestions"):
+                print("\n--- Company & Role Questions (Researched Online) ---")
+                for i, question in enumerate(sheet["companyQuestions"], 1):
+                    print(
+                        f"\n{i}. {question['question']}\nHint: {question['hint']}\nSample answer: {question['sample_answer']}"
+                    )
+            if sheet.get("researchSources"):
+                print("\nSources:")
+                for src in sheet["researchSources"]:
+                    print(f"- {src['title']}: {src['url']}")
             print("\nPDF:", result["receipt"]["location"] or "Save failed")
             if result["receipt"]["status"] != "saved":
                 raise SystemExit(1)

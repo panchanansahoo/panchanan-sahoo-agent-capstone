@@ -62,6 +62,11 @@ def test_ollama_protocol_and_storage_callback(monkeypatch):
         monkeypatch.setenv("PREP_STORAGE_URL", base + "/save")
         monkeypatch.setenv("PREP_AGENT_TOKEN", token)
         monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "")
+
+        async def no_web(*args, **kwargs):
+            return {"sources": [], "snippets": []}
+
+        monkeypatch.setattr("src.agent.graph.search_interview_questions", no_web)
         body = {
             "resumeText": "Restricted-phrase. I use NodeJS, but also Java.",
             "jobDescription": "Build useful tools. Requires Node.js and SQL. Contact hidden@example.test.",
@@ -78,11 +83,10 @@ def test_ollama_protocol_and_storage_callback(monkeypatch):
             assert result["saved"] and result["sheet"]["matchScore"] == 50
             llm, auth = seen["/api/chat"]
             assert llm["options"]["num_ctx"] == 8192
-            assert json.loads(llm["messages"][-1]["content"]) == {
-                "matchedSkills": ["Node.js"],
-                "missingSkills": ["SQL"],
-                "responsibilities": ["Build useful tools."],
-            }
+            llm_payload = json.loads(llm["messages"][-1]["content"])
+            assert llm_payload["matchedSkills"] == ["Node.js"]
+            assert llm_payload["missingSkills"] == ["SQL"]
+            assert llm_payload["responsibilities"] == ["Build useful tools."]
             assert auth is None
             save, auth = seen["/save"]
             assert save == {"ticket": ticket, "sheet": result["sheet"]}
@@ -170,6 +174,11 @@ def test_api_fallback_when_ollama_unavailable(monkeypatch):
         monkeypatch.setenv("PREP_STORAGE_URL", base + "/save")
         monkeypatch.setenv("PREP_AGENT_TOKEN", token)
         monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "")
+
+        async def no_web_api(*args, **kwargs):
+            return {"sources": [], "snippets": []}
+
+        monkeypatch.setattr("src.agent.graph.search_interview_questions", no_web_api)
         body = {
             "resumeText": "Restricted-phrase. I use NodeJS, but also Java.",
             "jobDescription": "Build useful tools. Requires Node.js and SQL. Contact hidden@example.test.",
@@ -189,11 +198,10 @@ def test_api_fallback_when_ollama_unavailable(monkeypatch):
             assert auth == "Bearer " + api_key
             assert llm["model"] == "gpt-4o-mini"
             assert llm["response_format"] == {"type": "json_object"}
-            assert json.loads(llm["messages"][-1]["content"]) == {
-                "matchedSkills": ["Node.js"],
-                "missingSkills": ["SQL"],
-                "responsibilities": ["Build useful tools."],
-            }
+            llm_payload = json.loads(llm["messages"][-1]["content"])
+            assert llm_payload["matchedSkills"] == ["Node.js"]
+            assert llm_payload["missingSkills"] == ["SQL"]
+            assert llm_payload["responsibilities"] == ["Build useful tools."]
             assert "Restricted-phrase" not in json.dumps(seen)
             assert "hidden@example.test" not in json.dumps(seen)
     finally:
