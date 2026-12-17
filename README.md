@@ -70,19 +70,19 @@ uv run python eval/run_eval.py
 uv run python scripts/export_hosted.py
 ```
 
-The shared callback configuration uses a per-run session and tags. Open the trace for `resume-gap` to inspect the three stages, nested MCP inputs and outputs, model calls, retries and timing. Extraction and scoring make zero model calls. Inspect generation usage for actual input and output token counts. Only nonpersonal sample runs should be used for screenshots.
+The shared callback configuration uses a per-run session and tags. Open the trace for `resume-gap` to inspect all four stages, nested MCP inputs and outputs, model calls, retries and timing. Extraction and scoring make zero model calls. Inspect generation usage for actual input and output token counts. Only nonpersonal sample runs should be used for screenshots.
 
 [run_eval.py](eval/run_eval.py) loads [12 labeled cases](eval/dataset.json), runs the Langfuse Dataset and logs numeric checks for coverage, exact skill lists, state, structured output and tool order including a successful save. A case passes only if every score equals 1. Errors count against the denominator. The runner writes `outputs/eval/report.json` and exits nonzero on a failed case. Run `uv run python eval/run_eval.py --offline` for an Ollama evaluation without a hosted project.
 
 | Evidence | Result |
 | --- | --- |
-| [Hosted Langfuse experiment](https://us.cloud.langfuse.com/project/cmxq331dd00k4ad0eyyobxtqh/datasets/cmxqdoez5001iad0k12icungx/runs/302c0274-bce0-47f0-aedc-4ed67a35f9f2) | **12/12 passed (100%)** on 16 December 2026. Project access required ([eval screenshot](docs/langfuse_traces/eval-dashboard.png)) |
-| [Hosted results](docs/langfuse_traces/hosted-eval.json) and [trace trees](docs/langfuse_traces/hosted-traces.json) | 144 spans, 36 tool calls and 24 validated questions. [Timing, scores and screenshots](docs/langfuse_traces/README.md) ([rounding trace](docs/langfuse_traces/trace-tree-rounding.png)) |
+| [Hosted Langfuse experiment](https://us.cloud.langfuse.com/project/cmxq331dd00k4ad0eyyobxtqh/datasets/cmxqdoez5001iad0k12icungx/runs/b5b0107c-b9a2-487b-8b61-74883cf460e0) | **12/12 passed (100%)** on 17 December 2026 (`v3`). Project access required ([eval screenshot](docs/langfuse_traces/eval-dashboard.png)) |
+| [Hosted results](docs/langfuse_traces/hosted-eval.json) and [trace trees](docs/langfuse_traces/hosted-traces.json) | 156 spans, 36 tool calls and 60 validated questions. [Timing, scores and screenshots](docs/langfuse_traces/README.md) ([rounding trace](docs/langfuse_traces/trace-tree-rounding.png)) |
 | [Local MCP regression](tests/test_graph.py) | 12/12 labeled pairs passed with a test question generator |
 | [Failure and fix](eval/failure_case.md) | Missing PHP caused 14% instead of 13%. Corrected result 13% |
 | [Langfuse SDK callback tree](docs/langfuse_traces/fixture.json) | Local export using a labeled model test double |
-| [Qwen3 4B evaluation](docs/langfuse_traces/ollama-eval.json) | **12/12 passed (100%)** with both MCP servers and local Ollama, offline |
-| [Qwen3 4B trace](docs/langfuse_traces/ollama.json) | 8 spans, 149 input tokens, 334 output tokens, 21.35 seconds total |
+| [Qwen3 4B evaluation](docs/langfuse_traces/ollama-eval.json) | **12/12 passed (100%)** with both MCP servers and local Ollama, offline (`v1` baseline) |
+| [Qwen3 4B trace](docs/langfuse_traces/ollama.json) | 10 spans (4 nodes), 1,395 input tokens, 1,337 output tokens, 77.58 seconds total |
 
 Run `uv run pytest -q` for isolated tests and `uv run python scripts/trace_local.py` for a local SDK export using Ollama. Add `--fixture` to test the callback path with no model. The fixture exercises real MCP tools but cannot demonstrate model reliability or token consumption.
 

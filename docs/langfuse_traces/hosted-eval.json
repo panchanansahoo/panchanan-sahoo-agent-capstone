@@ -1,323 +1,323 @@
 {
   "source": "Langfuse Cloud experiments and observations APIs",
   "dataset": "preploop/skill-gap-v1",
-  "experiment": "PrepLoop skill coverage - 2026-12-16T17:02:08.706895Z",
-  "url": "https://us.cloud.langfuse.com/project/cmxq331dd00k4ad0eyyobxtqh/datasets/cmxqdoez5001iad0k12icungx/runs/302c0274-bce0-47f0-aedc-4ed67a35f9f2",
-  "session": "51ca963d87334803bdfdb8ad8ff20ebf",
+  "experiment": "PrepLoop skill coverage - 2026-12-17T13:40:33.382227Z",
+  "url": "https://us.cloud.langfuse.com/project/cmxq331dd00k4ad0eyyobxtqh/datasets/cmxqdoez5001iad0k12icungx/runs/b5b0107c-b9a2-487b-8b61-74883cf460e0",
+  "session": "79e95df2b2654f51aad3e2661b4419e1",
   "model": "qwen3:4b",
   "passed": 12,
   "total": 12,
   "cases": [
     {
       "sample": "rounding",
-      "trace": "2ee8a33bcee2abcd8c773797b39e722b",
+      "trace": "9bdd80435ff4925a960913639a50d0b3",
       "expected": 13,
       "actual": 13,
       "mode": "gaps",
-      "questions": 2,
+      "questions": 5,
       "scores": {
         "question_json": 1.0,
-        "passed": 1.0,
         "exact_coverage": 1.0,
-        "tool_order": 1.0,
+        "state": 1.0,
         "exact_skills": 1.0,
-        "state": 1.0
+        "tool_order": 1.0,
+        "passed": 1.0
       },
-      "elapsed_ms": 22519.0,
+      "elapsed_ms": 54677.0,
       "stages_ms": {
-        "extract_skills": 16.0,
-        "score_gap": 14.0,
-        "generate_questions": 22487.0
+        "extract_skills": 11.0,
+        "score_gap": 10.0,
+        "generate_questions": 54650.0
       },
       "tokens": {
-        "input": 157,
-        "output": 303
+        "input": 305,
+        "output": 899
       }
     },
     {
       "sample": "general",
-      "trace": "7bf2903a90eda6181e9b211b6e52c263",
+      "trace": "13b46a5b6e02c41d956da31dc951abc4",
       "expected": null,
       "actual": null,
       "mode": "general",
-      "questions": 2,
+      "questions": 5,
       "scores": {
-        "exact_coverage": 1.0,
-        "tool_order": 1.0,
-        "state": 1.0,
         "passed": 1.0,
+        "tool_order": 1.0,
+        "exact_coverage": 1.0,
         "exact_skills": 1.0,
+        "state": 1.0,
         "question_json": 1.0
       },
-      "elapsed_ms": 14899.0,
+      "elapsed_ms": 54592.0,
       "stages_ms": {
-        "extract_skills": 29.0,
-        "score_gap": 27.0,
-        "generate_questions": 14837.0
+        "extract_skills": 11.0,
+        "score_gap": 10.0,
+        "generate_questions": 54568.0
       },
       "tokens": {
-        "input": 140,
-        "output": 278
+        "input": 288,
+        "output": 1029
       }
     },
     {
       "sample": "zero",
-      "trace": "c6325790b85a45c6a955e176d960df98",
+      "trace": "087fe0c8e53cd8580c0254432306bc05",
       "expected": 0,
       "actual": 0,
       "mode": "gaps",
-      "questions": 2,
+      "questions": 5,
       "scores": {
+        "question_json": 1.0,
+        "exact_coverage": 1.0,
+        "exact_skills": 1.0,
         "passed": 1.0,
         "state": 1.0,
-        "exact_skills": 1.0,
-        "question_json": 1.0,
-        "tool_order": 1.0,
-        "exact_coverage": 1.0
+        "tool_order": 1.0
       },
-      "elapsed_ms": 14991.0,
+      "elapsed_ms": 49425.0,
       "stages_ms": {
-        "extract_skills": 12.0,
-        "score_gap": 12.0,
-        "generate_questions": 14965.0
+        "extract_skills": 11.0,
+        "score_gap": 8.0,
+        "generate_questions": 49397.0
       },
       "tokens": {
-        "input": 139,
-        "output": 282
+        "input": 287,
+        "output": 938
       }
     },
     {
       "sample": "full",
-      "trace": "53bd6167e3bcc8dac5edf0aa9d0cab39",
+      "trace": "9a82249db32181479c5cec068f8656ed",
       "expected": 100,
       "actual": 100,
       "mode": "applied",
-      "questions": 2,
+      "questions": 5,
       "scores": {
-        "tool_order": 1.0,
-        "exact_coverage": 1.0,
-        "exact_skills": 1.0,
-        "passed": 1.0,
         "state": 1.0,
+        "passed": 1.0,
+        "tool_order": 1.0,
+        "exact_skills": 1.0,
+        "exact_coverage": 1.0,
         "question_json": 1.0
       },
-      "elapsed_ms": 18740.0,
+      "elapsed_ms": 46048.0,
       "stages_ms": {
-        "extract_skills": 14.0,
-        "score_gap": 17.0,
-        "generate_questions": 18703.0
+        "extract_skills": 6.0,
+        "score_gap": 14.0,
+        "generate_questions": 46022.0
       },
       "tokens": {
-        "input": 145,
-        "output": 353
+        "input": 293,
+        "output": 886
       }
     },
     {
       "sample": "punctuation",
-      "trace": "1b1bd1929f29e4e4112d08855c156e9f",
+      "trace": "80fb2181c98623ee3450479c3cae94fa",
       "expected": 50,
       "actual": 50,
       "mode": "gaps",
-      "questions": 2,
+      "questions": 5,
       "scores": {
+        "tool_order": 1.0,
+        "exact_skills": 1.0,
         "exact_coverage": 1.0,
-        "passed": 1.0,
         "question_json": 1.0,
         "state": 1.0,
-        "exact_skills": 1.0,
-        "tool_order": 1.0
+        "passed": 1.0
       },
-      "elapsed_ms": 13590.0,
+      "elapsed_ms": 40349.0,
       "stages_ms": {
-        "extract_skills": 12.0,
+        "extract_skills": 9.0,
         "score_gap": 14.0,
-        "generate_questions": 13560.0
+        "generate_questions": 40322.0
       },
       "tokens": {
-        "input": 141,
-        "output": 229
+        "input": 289,
+        "output": 770
       }
     },
     {
       "sample": "aliases",
-      "trace": "22051fb32bdea2957a9a5a496ec47897",
+      "trace": "b3e70a7f5815bedced56c4cd22fdb937",
       "expected": 67,
       "actual": 67,
       "mode": "gaps",
-      "questions": 2,
+      "questions": 5,
       "scores": {
-        "passed": 1.0,
-        "exact_coverage": 1.0,
+        "exact_skills": 1.0,
         "state": 1.0,
         "tool_order": 1.0,
         "question_json": 1.0,
-        "exact_skills": 1.0
+        "exact_coverage": 1.0,
+        "passed": 1.0
       },
-      "elapsed_ms": 16198.0,
+      "elapsed_ms": 51396.0,
       "stages_ms": {
-        "extract_skills": 32.0,
-        "score_gap": 26.0,
-        "generate_questions": 16134.0
+        "extract_skills": 11.0,
+        "score_gap": 9.0,
+        "generate_questions": 51370.0
       },
       "tokens": {
-        "input": 149,
-        "output": 315
+        "input": 297,
+        "output": 952
       }
     },
     {
       "sample": "kaggle-65",
-      "trace": "8e1d41ffa579926ea207322fa4acec2b",
+      "trace": "091306d947dd7ed9963a35069d4439c6",
       "expected": 10,
       "actual": 10,
       "mode": "gaps",
-      "questions": 2,
+      "questions": 5,
       "scores": {
-        "tool_order": 1.0,
-        "state": 1.0,
-        "passed": 1.0,
+        "question_json": 1.0,
         "exact_skills": 1.0,
+        "state": 1.0,
+        "tool_order": 1.0,
         "exact_coverage": 1.0,
-        "question_json": 1.0
+        "passed": 1.0
       },
-      "elapsed_ms": 22492.0,
+      "elapsed_ms": 69596.0,
       "stages_ms": {
-        "extract_skills": 14.0,
-        "score_gap": 13.0,
-        "generate_questions": 22461.0
+        "extract_skills": 13.0,
+        "score_gap": 11.0,
+        "generate_questions": 69566.0
       },
       "tokens": {
-        "input": 184,
-        "output": 409
+        "input": 332,
+        "output": 1242
       }
     },
     {
       "sample": "kaggle-56",
-      "trace": "cd06c72da8d0af46796153422f4bec59",
+      "trace": "91ac665a1baa805fc31ba51986842dc4",
       "expected": 20,
       "actual": 20,
       "mode": "gaps",
-      "questions": 2,
+      "questions": 5,
       "scores": {
         "passed": 1.0,
-        "tool_order": 1.0,
-        "question_json": 1.0,
         "exact_skills": 1.0,
         "state": 1.0,
-        "exact_coverage": 1.0
+        "question_json": 1.0,
+        "exact_coverage": 1.0,
+        "tool_order": 1.0
       },
-      "elapsed_ms": 19018.0,
+      "elapsed_ms": 51993.0,
       "stages_ms": {
-        "extract_skills": 24.0,
-        "score_gap": 24.0,
-        "generate_questions": 18963.0
+        "extract_skills": 7.0,
+        "score_gap": 9.0,
+        "generate_questions": 51968.0
       },
       "tokens": {
-        "input": 178,
-        "output": 345
+        "input": 326,
+        "output": 953
       }
     },
     {
       "sample": "kaggle-44",
-      "trace": "75ff902bbaeb6db02e3de8ef4119d3ca",
+      "trace": "d9a55984e13b397fffdc765bf17a5899",
       "expected": 36,
       "actual": 36,
       "mode": "gaps",
-      "questions": 2,
+      "questions": 5,
       "scores": {
-        "state": 1.0,
         "passed": 1.0,
-        "tool_order": 1.0,
-        "exact_skills": 1.0,
+        "exact_coverage": 1.0,
         "question_json": 1.0,
-        "exact_coverage": 1.0
+        "exact_skills": 1.0,
+        "state": 1.0,
+        "tool_order": 1.0
       },
-      "elapsed_ms": 17812.0,
+      "elapsed_ms": 61629.0,
       "stages_ms": {
-        "extract_skills": 38.0,
-        "score_gap": 28.0,
-        "generate_questions": 17741.0
+        "extract_skills": 11.0,
+        "score_gap": 11.0,
+        "generate_questions": 61603.0
       },
       "tokens": {
-        "input": 180,
-        "output": 321
+        "input": 328,
+        "output": 1124
       }
     },
     {
       "sample": "kaggle-34",
-      "trace": "1958fea6f4134952ad2b573a6fd4b503",
+      "trace": "6cc14c563e9f1b79463f75c81a3a306b",
       "expected": 44,
       "actual": 44,
       "mode": "gaps",
-      "questions": 2,
+      "questions": 5,
       "scores": {
+        "passed": 1.0,
         "question_json": 1.0,
         "tool_order": 1.0,
-        "passed": 1.0,
-        "state": 1.0,
+        "exact_coverage": 1.0,
         "exact_skills": 1.0,
-        "exact_coverage": 1.0
+        "state": 1.0
       },
-      "elapsed_ms": 22127.0,
+      "elapsed_ms": 61928.0,
       "stages_ms": {
-        "extract_skills": 82.0,
-        "score_gap": 41.0,
-        "generate_questions": 21989.0
+        "extract_skills": 6.0,
+        "score_gap": 17.0,
+        "generate_questions": 61903.0
       },
       "tokens": {
-        "input": 179,
-        "output": 367
+        "input": 327,
+        "output": 1129
       }
     },
     {
       "sample": "kaggle-11",
-      "trace": "3460ad3d6cfdbae84f7a1abf37c93908",
+      "trace": "d3fb20a2f0b304f877e00a7ed52497c2",
       "expected": 27,
       "actual": 27,
       "mode": "gaps",
-      "questions": 2,
+      "questions": 5,
       "scores": {
-        "question_json": 1.0,
-        "tool_order": 1.0,
-        "state": 1.0,
-        "passed": 1.0,
         "exact_coverage": 1.0,
+        "question_json": 1.0,
+        "state": 1.0,
+        "tool_order": 1.0,
+        "passed": 1.0,
         "exact_skills": 1.0
       },
-      "elapsed_ms": 12915.0,
+      "elapsed_ms": 60310.0,
       "stages_ms": {
-        "extract_skills": 25.0,
-        "score_gap": 23.0,
-        "generate_questions": 12860.0
+        "extract_skills": 11.0,
+        "score_gap": 7.0,
+        "generate_questions": 60284.0
       },
       "tokens": {
-        "input": 182,
-        "output": 228
+        "input": 330,
+        "output": 1101
       }
     },
     {
       "sample": "kaggle-5",
-      "trace": "9954cfe1ddc8a5426009e8b8c574c00e",
+      "trace": "ab1113ae0cc90742a44a674e9b29c934",
       "expected": 0,
       "actual": 0,
       "mode": "gaps",
-      "questions": 2,
+      "questions": 5,
       "scores": {
-        "exact_coverage": 1.0,
         "question_json": 1.0,
-        "exact_skills": 1.0,
-        "state": 1.0,
+        "exact_coverage": 1.0,
+        "tool_order": 1.0,
         "passed": 1.0,
-        "tool_order": 1.0
+        "state": 1.0,
+        "exact_skills": 1.0
       },
-      "elapsed_ms": 24108.0,
+      "elapsed_ms": 61980.0,
       "stages_ms": {
-        "extract_skills": 22.0,
-        "score_gap": 22.0,
-        "generate_questions": 24058.0
+        "extract_skills": 8.0,
+        "score_gap": 14.0,
+        "generate_questions": 61956.0
       },
       "tokens": {
-        "input": 189,
-        "output": 402
+        "input": 337,
+        "output": 1132
       }
     }
   ]
