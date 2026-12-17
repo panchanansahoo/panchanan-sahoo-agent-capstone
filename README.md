@@ -4,9 +4,9 @@
 
 A candidate needs to know which requirements their resume actually mentions and what to practice before an interview. The agent measures distinct JD skill coverage, then creates practice questions, hints and sample answers. Each CLI run saves a PDF. The same graph powers PrepLoop through a private FastAPI adapter.
 
-[Watch the 10-minute demo on Google Drive](https://drive.google.com/file/d/1CGGVkDMqO7jPIQxRbi2DOAvrLS_Q3hv7/view?usp=drivesdk) · [Run the demo yourself](docs/demo.md) · [Example prep sheet](docs/local_checks/sample-prep.pdf)
+[Watch the demo video on Google Drive](https://drive.google.com/file/d/1NbGuGX8vY6rY9M8GFSZ09T27hlJLHBme/view?usp=sharing) · [Run the demo yourself](docs/demo.md) · [Example prep sheet](docs/local_checks/sample-prep.pdf)
 
-The narrated walkthrough uses a synthetic voice and public samples. It shows the local Ollama output and measurements. The [hosted evaluation](docs/langfuse_traces/README.md) was completed after recording. Anyone with the link can view the recording. Playback was verified while signed out.
+The recorded walkthrough (5 min 13 sec) covers the GitHub repository, live CLI and Bento UI runs (`kaggle-11` and Stripe PDF upload), live Langfuse Cloud traces, `12/12` [hosted evaluation](docs/langfuse_traces/README.md) results, and the PHP failure-to-fix post-mortem. Anyone with the link can view the recording.
 
 ## Quick start
 

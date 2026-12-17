@@ -1,18 +1,17 @@
 # Demo video and live run guide
 
-[Watch the narrated walkthrough](https://drive.google.com/file/d/1CGGVkDMqO7jPIQxRbi2DOAvrLS_Q3hv7/view?usp=drivesdk). The recording uses synthetic narration, public examples and measured output from local runs.
+[Watch the recorded live walkthrough](https://drive.google.com/file/d/1NbGuGX8vY6rY9M8GFSZ09T27hlJLHBme/view?usp=sharing) (5 min 13 sec, `1080p`, public examples, live UI, GitHub repo, and Langfuse Cloud workspace).
 
 | Start | Video chapter |
 | --- | --- |
-| 0:00 | Candidate problem and pipeline architecture |
-| 1:00 | Setup and both MCP servers |
-| 2:00 | Read a public sample and compute coverage |
-| 3:30 | Aliases, duplicates, zero and unavailable coverage |
-| 4:30 | Model inputs, validation and generated questions |
-| 6:00 | Local trace tree, latency and token usage |
-| 7:00 | Evaluation commands and five scoring checks |
-| 8:00 | PHP failure and regression fix |
-| 9:00 | PrepLoop history, PDF and reproduction |
+| 0:00 | Problem statement & 4-node LangGraph architecture (`README.md`) |
+| 0:34 | Standard repo layout, Qwen3 4B fallback & dual MCP servers |
+| 1:45 | Live CLI run (`uv run python src/app.py --sample kaggle-11`, `27%` coverage) |
+| 2:15 | Live Bento Demo UI (`kaggle-11`, PDF resume upload for Stripe, ATS projects & PDF) |
+| 3:16 | Langfuse Cloud trace tree, MCP tool spans, latency, tokens & prompt `v3` |
+| 3:57 | Automated evaluation (`28` pytest tests & `12/12` Langfuse Experiments `1.00 AVG`) |
+| 4:31 | PHP vocabulary omission (`14%` → `13%`) failure post-mortem |
+| 4:52 | Private FastAPI adapter (`src/api.py`), GitHub Actions CI & reproduction |
 
 ## Live presentation guide (current v3 4-node agent & UI)
 
